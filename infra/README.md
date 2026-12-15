@@ -171,8 +171,9 @@ purpose.
 
 ### GitHub setup checklist (owner, once, before any secret is stored)
 
-Nothing here is configured yet. Until `DEPLOY_HOST` exists, the deploy job skips itself and succeeds. The rules
-below are settings only GitHub can enforce; the workflows cannot check them.
+Configured on 2026-12-15: items 1, 2, 5–9 and 11–13. Items 3, 4 and 10 wait for a real host (Q6); until `DEPLOY_HOST`
+exists, the deploy job skips itself and succeeds. The rules below are settings only GitHub can enforce; the workflows
+cannot check them.
 
 1. **Environment `dev`:** deployment branches = **`main` only**. No required reviewers.
 2. **Environment `prod`:** **required reviewers = the owner**, deployment branches/tags = **tags `v*.*.*` only**.
@@ -184,15 +185,22 @@ below are settings only GitHub can enforce; the workflows cannot check them.
    (`NAME=value` lines, one per line; becomes the secret files). Never store them as repository secrets.
 5. **No repository-level secrets.** Only environment secrets exist, so a PR job cannot read them.
 6. **Fork pull requests get no secrets:** keep "Send secrets to workflows from fork pull requests" off.
-7. **Branch protection on `main`:** pull request required, status check **`check`** (from the `pr` workflow)
-   required. Also require `security` once the Go vulnerability finding above is fixed.
-8. **Tag ruleset on `v*`:** only the owner or repository admins can create tags. The approver checks the tag commit is
-   on `main` before approving `prod` (the workflow's ancestry check is a fast fail, not the gate).
+7. **Ruleset `main`** (default branch): pull request required (no approval count, so the owner can merge their own),
+   status checks **`check`** and **`security`** (from the `pr` workflow) required.
+8. **Ruleset `release tags`** (`refs/tags/v*`): creating, moving and deleting tags is restricted to repository admins
+   (bypass). The approver checks the tag commit is on `main` before approving `prod` (the workflow's ancestry check is
+   a fast fail, not the gate).
 9. **Default workflow permissions:** Settings → Actions → General → "Read repository contents" (read-only), and
    "Allow GitHub Actions to create and approve pull requests" off.
 10. Host prerequisites: Docker Engine and Compose v2; `DEPLOY_USER` in the `docker` group (see the residual risk below);
     ports 80 and 443 open (the host firewall allows 22, 80 and 443 only: Docker-published ports bypass UFW rules,
     so only `traefik` publishes); a DNS record for `DOMAIN` pointing at the host.
+11. **Template repository:** Settings → General → "Template repository" on, so products start from "Use this template"
+    ([`new-product.md`](../docs/standards/new-product.md)). This template only; product repositories leave it off.
+12. **Outside contributors:** Settings → Actions → General → "Require approval for all external contributors": the
+    owner approves the CI run of every pull request from someone without write access.
+13. **SHA-pinned actions:** Settings → Actions → General → "Require actions to be pinned to a full-length commit SHA";
+    GitHub enforces what `R-CI-001` checks.
 
 ### Release
 

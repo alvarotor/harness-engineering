@@ -3,6 +3,13 @@
 This repository is built by humans and AI agents following the same rules. Start with
 [`AGENTS.md`](AGENTS.md): precedence, memory protocol and roles.
 
+## License and outside contributions
+
+Licensed under the [Apache License 2.0](LICENSE) (attribution in [`NOTICE`](NOTICE)): anyone may copy, use, modify
+and redistribute this template. Pull requests from anyone are welcome and follow the same lanes, checks and owner
+approvals as any other change. By submitting a contribution you agree it is licensed under Apache-2.0 (section 5 of
+the license).
+
 ## Prerequisites
 
 Supported developer environments: **macOS, Linux, and Termux**. The diagnostic needs `git` and a POSIX shell; Make and the tools below are needed for repository commands:
