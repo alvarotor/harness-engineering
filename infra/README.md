@@ -56,7 +56,7 @@ Pinned images (bump with `docker buildx imagetools inspect <image>` and take the
 
 | Service | Image |
 |---|---|
-| traefik | `traefik:v3.7.18@sha256:9c437ac4f09ce6f4980a8544902d3475fdf70a1a7c578729581d2535dfa7d635` |
+| traefik | `traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267` |
 | socket-proxy | `wollomatic/socket-proxy:1.13.2@sha256:ff95d6ff6c27853005ef85eb8f4ab5923dc3d2f1e055f98fb6aeeaceec3fe848` |
 | postgres | `postgres:17.11-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac` |
 | mailpit (local) | `axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce` |
@@ -109,9 +109,10 @@ Traefik's own discovery is the functional test: `http://mail.localhost/` returns
 ### Encoded characters and dots
 
 Traefik's `encodedCharacters` options cover `/`, `\`, NUL, `;`, `%`, `?` and `#` (denied above). They do not cover the
-encoded dot. `%2e` is not denied: a request for `/%2e%2e/x` reaches the backend (verified).
-Traefik's `sanitizePath` removes raw `/../` only. No static option denies encoded dots, so this is a known limit: every
-backend must normalise and reject `..` after decoding. Add a middleware (owner decision) if a product needs more.
+encoded dot. `%2e` is not denied with 400. Traefik's `sanitizePath` decodes it and removes the dot-segment before
+routing, like a raw `/../`: `/foo/%2e%2e/x` and `/foo/..;a/x` reach the backend as `/x` (verified on `v3.7.18` and
+`v3.8.2`), so they cannot pass a path prefix. Keep defense in depth: every backend must normalise and reject `..` after
+decoding. Add a middleware that denies them (owner decision) if a product needs a 400.
 
 ## Secrets
 
@@ -256,7 +257,9 @@ Current results (2026-11-11, local runs): `make vuln` fails on GO-2026-4602 (sta
 while the local toolchain is 1.26.0; upgrading the toolchain clears it. `make image-scan` on the pinned infra images:
 `wollomatic/socket-proxy:1.13.2` is clean (replaced `tecnativa/docker-socket-proxy:v0.5.0`, 9 fixable HIGH);
 `postgres:17.11-alpine` has 44 fixable findings: 18 HIGH in the OS and 25 HIGH plus 1 CRITICAL in the bundled
-`gosu` binary (the current tag digest has the same findings; owner accepted). Traefik `v3.7.18` and Mailpit `v1.33.1` are clean.
+`gosu` binary (the current tag digest has the same findings; owner accepted). Mailpit `v1.33.1` was clean.
+Traefik (2026-12-15): `v3.7.18` had 7 fixable HIGH in its Alpine base; `v3.8.2` is clean (OS and binary).
+CI on 2026-12-15 also reported new fixable HIGH findings in Mailpit and Postgres; they are not re-counted here.
 
 ## Known limits
 
