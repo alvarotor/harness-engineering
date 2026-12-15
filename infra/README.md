@@ -186,8 +186,7 @@ cannot check them.
 5. **No repository-level secrets.** Only environment secrets exist, so a PR job cannot read them.
 6. **Fork pull requests get no secrets:** keep "Send secrets to workflows from fork pull requests" off.
 7. **Ruleset `main`** (default branch): pull request required (no approval count, so the owner can merge their own),
-   status check **`check`** (from the `pr` workflow) required. Also require `security` once a pull request shows it
-   green (the Go vulnerability finding above is fixed by the `toolchain go1.26.1` pin, not yet confirmed in CI).
+   status checks **`check`** and **`security`** (from the `pr` workflow) required.
 8. **Ruleset `release tags`** (`refs/tags/v*`): creating, moving and deleting tags is restricted to repository admins
    (bypass). The approver checks the tag commit is on `main` before approving `prod` (the workflow's ancestry check is
    a fast fail, not the gate).
