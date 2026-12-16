@@ -2,9 +2,6 @@
 
 Repo `main` is at `9ed4d46`, with no open PRs.
 
-## 1. Revoke the token (do first)
-- A GitHub token was pasted in chat earlier today. Confirm it is revoked at https://github.com/settings/tokens.
-
 ## 2. Decide on tighter TLS (your decision)
 - Traefik v3.8 warns that the default TLS settings allow non-post-quantum key exchange.
 - Option A: keep the defaults and accept the warning.
