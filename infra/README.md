@@ -173,9 +173,9 @@ purpose.
 ### GitHub setup checklist (owner, once, before any secret is stored)
 
 Configured on 2026-12-15: items 1, 2, 5–9 and 11–13. Items 3, 4 and 10 wait for a real host (Q6); until `DEPLOY_HOST`
-exists, the deploy job skips itself and succeeds. The settings changed on 2026-12-16 (item 7) and 2026-12-17 (items 2
-and 8, releases by developers, [ADR 0001](../docs/adr/0001-prod-release-by-developers.md)) count as set only once the
-owner confirms them; the owner then updates this line. The rules below are settings only GitHub can enforce;
+exists, the deploy job skips itself and succeeds. Items 2, 7 and 8 were updated and checked through the GitHub API on
+2026-12-17 (releases by developers, [ADR 0001](../docs/adr/0001-prod-release-by-developers.md)). When a setting here
+changes, it counts as set only once the owner confirms it; the owner then updates this line. The rules below are settings only GitHub can enforce;
 the workflows cannot check them.
 
 1. **Environment `dev`:** deployment branches = **`main` only**. No required reviewers.
