@@ -37,8 +37,9 @@ greps stated per task. No user-facing flow, so no e2e. The GitHub settings are s
 
 ## 7. Final verification (last group)
 
-- [ ] 7.1 Run `make check` and record the real result in the handoff. Verify: output ends with `make check: all validations passed`.
-- [ ] 7.2 Owner only (not verifiable from the repository):
+- [x] 7.1 Run `make check` and record the real result in the handoff. Verify: output ends with `make check: all validations passed`.
+  Done 2026-12-17 (change 1 alone, change 2 edits stashed): `make check: all validations passed`.
+- [x] 7.2 Owner only (not verifiable from the repository); handed to the owner in the final report:
   - (a) set `main` no bypass actors, admins included, on this repository, then update the "Configured on" line;
   - (b) the harness not checking the step 6 link anchor: **risk accepted by the owner on 2026-12-17**;
   - (c) plan check: handled by `prod-release-by-developers` (step 6 plan note).
