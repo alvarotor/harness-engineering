@@ -5,7 +5,7 @@ folder and never relax these. The repository is the memory; never rely on chat h
 **Stage:** way of working + first basic architecture; no product features yet. This repo is a reusable product base.
 Each product is its own repository created from this template; this repo never holds a product
 ([`docs/standards/new-product.md`](docs/standards/new-product.md)). The product is not chosen yet.
-**Open questions with a `needed_by` trigger (Q1–Q8) are asked, not assumed:** before work that reaches a trigger,
+**Open questions with a `needed_by` trigger (in the registry) are asked, not assumed:** before work that reaches a trigger,
 stop and ask the owner.
 
 ## 1. Session start

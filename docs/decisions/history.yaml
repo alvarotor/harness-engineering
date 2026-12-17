@@ -11,4 +11,8 @@ preferences: []
 resolved_questions: []
 
 # Corrections log: what changed and why, so future sessions don't reintroduce old choices.
-changelog: []
+changelog:
+  - date: 2026-12-16
+    changes:
+      - "Q9 added to open_questions: who may approve prod deploys (owner only now; owner's direction: option c once a second person has push access)."
+      - "P-0001 added: solo-by-default protection (no CODEOWNERS; main ruleset with PR and required check, no bypass; owner as prod reviewer). No decision entry: the prod rule is unchanged."

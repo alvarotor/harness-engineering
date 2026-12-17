@@ -173,11 +173,13 @@ purpose.
 ### GitHub setup checklist (owner, once, before any secret is stored)
 
 Configured on 2026-12-15: items 1, 2, 5–9 and 11–13. Items 3, 4 and 10 wait for a real host (Q6); until `DEPLOY_HOST`
-exists, the deploy job skips itself and succeeds. The rules below are settings only GitHub can enforce; the workflows
-cannot check them.
+exists, the deploy job skips itself and succeeds. The two settings added on 2026-12-16 (items 2 and 7) count as set only
+once the owner confirms them; the owner then updates this line. The rules below are settings only GitHub can enforce;
+the workflows cannot check them.
 
 1. **Environment `dev`:** deployment branches = **`main` only**. No required reviewers.
-2. **Environment `prod`:** **required reviewers = the owner**, deployment branches/tags = **tags `v*.*.*` only**.
+2. **Environment `prod`:** **required reviewers = the owner**, deployment branches/tags = **tags `v*.*.*` only**,
+   **Prevent self-review** off.
    An unconfigured `prod` still shows the approval prompt before the step-level skip, so the owner approves
    a release even when no host is set yet.
 3. Variables per environment: `DEPLOY_HOST` (empty = deploy skipped), `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (see the
@@ -187,7 +189,7 @@ cannot check them.
 5. **No repository-level secrets.** Only environment secrets exist, so a PR job cannot read them.
 6. **Fork pull requests get no secrets:** keep "Send secrets to workflows from fork pull requests" off.
 7. **Ruleset `main`** (default branch): pull request required (no approval count, so the owner can merge their own),
-   status checks **`check`** and **`security`** (from the `pr` workflow) required.
+   status checks **`check`** and **`security`** (from the `pr` workflow) required, **no bypass actors, admins included**.
 8. **Ruleset `release tags`** (`refs/tags/v*`): creating, moving and deleting tags is restricted to repository admins
    (bypass). The approver checks the tag commit is on `main` before approving `prod` (the workflow's ancestry check is
    a fast fail, not the gate).

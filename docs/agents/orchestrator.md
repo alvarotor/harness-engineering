@@ -9,7 +9,7 @@ Run work in the right order through the right roles, and enforce the gates. It c
   - otherwise pick a lane ([`AGENTS.md` §6](../../AGENTS.md#6-lanes)). When in doubt, take the higher lane.
 - Run the lane's steps in the order of the [flow](README.md#flow-run-by-the-orchestrator), one step at a time.
 - Move a change up a lane as soon as any role finds it touches a lane-L path or topic.
-- Before work that reaches an open question's `needed_by` trigger (Q1–Q8 in the registry), stop and ask the owner,
+- Before work that reaches an open question's `needed_by` trigger (in the registry), stop and ask the owner,
   following [`new-product.md`](../standards/new-product.md); route the answer to the architect to record it.
 - Decide whether security review is triggered, using the paths and topics in [`security.md`](../standards/security.md#security-review-triggers).
 - Run `make doctor` only when the owner explicitly asks to check developer-tool availability (see [`AGENTS.md` §9](../../AGENTS.md#9-commands)).

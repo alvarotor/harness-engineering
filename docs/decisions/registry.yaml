@@ -15,7 +15,13 @@ version: 1
 
 decisions: []
 
-preferences: []
+preferences:
+  # Owner-stated governance convention. The prod approval rule itself is ARCHITECTURE §6 (starting rule); Q9 decides its change.
+  - id: P-0001
+    statement: "Solo-by-default repository protection: no CODEOWNERS file; ruleset on main requires a pull request and the required status check, with no bypass (admins included); the owner is the required reviewer of the GitHub environment prod."
+    source: user
+    rationale: "One-person project today. The ruleset and the prod reviewer give the protection that CODEOWNERS would give with several maintainers. Prod approval stays owner-only until Q9 is answered at its trigger."
+    planned_enforced_by: [docs/standards/new-product.md, .github/workflows/release.yml]
 
 assumptions: []
 
@@ -46,3 +52,6 @@ open_questions:
   - id: Q8
     question: Frontend framework and rendering mode (SPA, server-rendered, static); depends on SEO needs.
     needed_by: the first frontend
+  - id: Q9
+    question: "Who may approve prod deploys? Options: (a) owner only (current rule, ARCHITECTURE §6); (c) any maintainer, once a second person has push access. Owner's direction: (c) at the trigger."
+    needed_by: before a second person gets push access to the repository

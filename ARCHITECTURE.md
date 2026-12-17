@@ -2,7 +2,7 @@
 
 > Status: **starting architecture** of the template. This repository is a reusable base for new products; each
 > product is its own repository created from it. It fixes the generic, technical architecture; product choices are
-> open questions (Q1–Q8 in [`docs/decisions/registry.yaml`](docs/decisions/registry.yaml)) decided when their
+> open questions (the open questions in [`docs/decisions/registry.yaml`](docs/decisions/registry.yaml)) decided when their
 > trigger is reached ([`docs/standards/new-product.md`](docs/standards/new-product.md)). A product changes a rule
 > here by recording a decision (registry + ADR); if this file then disagrees with an accepted ADR, the ADR wins and
 > this file must be fixed.
@@ -165,7 +165,7 @@ tag vX.Y.Z ─────────► release.yml same digests → owner app
 | One Postgres server, DB per service | cheap; clear ownership | shared failure domain and resource contention |
 | Service per domain | clear ownership; independent deploys | more services to operate; no cross-domain transactions |
 | Traefik via labels + socket proxy | routing next to the service; maps to Kubernetes IngressRoute | Docker API access (mitigated by a read-only proxy) |
-| Product choices deferred | no rework when the product is chosen | the first product sessions must answer Q1–Q8 |
+| Product choices deferred | no rework when the product is chosen | the first product sessions must answer the open questions in the registry |
 | Build every image on each merge | simple, always a full release set | slower CI as deployables grow |
 
 ## 12. Kubernetes migration path
