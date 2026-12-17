@@ -36,7 +36,8 @@ stale when the registry changes.
   - Nothing else in `infra/README.md` changes (item 2 is not edited).
 - `docs/standards/new-product.md`:
   - new checklist step 6 **GitHub setup (owner, manual)**: a **pointer** to the "GitHub setup checklist" in
-    `infra/README.md`, not a copy, applied **before the first production release**, except items 3, 4, 10 (wait for
+    `infra/README.md`, not a copy, applied **before any secret is stored (at the latest before the first production
+    release)** (security review Low 1, owner-approved 2026-12-17), except items 3, 4, 10 (wait for
     Q6) and 11 (template only); the owner sets the settings by hand.
   - steps 6–9 renumbered to 7–10.
   - the Q1–Q8 deferred-choices table is replaced by one sentence that points to `open_questions` in the registry.

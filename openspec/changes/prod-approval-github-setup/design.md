@@ -63,8 +63,10 @@ Replace each hard-coded range with generic text (grep `Q[1-9]\s*[–-]\s*Q[1-9]`
 Q1- or ID-specific references (not ranges) stay, as do the archived changes.
 
 ### D7. Timing of the GitHub setup
-Step 6 says the setup is completed **before the first production release** (a `vX.Y.Z` tag), matching scenario
-"Ruleset not set yet".
+Step 6 says the setup is completed **before any secret is stored, at the latest before the first production release**
+(a `vX.Y.Z` tag). The first deadline matches the checklist's own heading: dev secrets (Q6) usually come before the first
+release, and items 1, 5 and 9 protect them (security review Low 1, fixed with owner approval on 2026-12-17). The
+second matches scenario "Ruleset not set yet".
 
 ## Risks
 - The pointer: the list is one click away in the registry. Accepted (D2).
