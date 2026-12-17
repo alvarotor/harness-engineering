@@ -173,13 +173,12 @@ purpose.
 ### GitHub setup checklist (owner, once, before any secret is stored)
 
 Configured on 2026-12-15: items 1, 2, 5–9 and 11–13. Items 3, 4 and 10 wait for a real host (Q6); until `DEPLOY_HOST`
-exists, the deploy job skips itself and succeeds. The two settings added on 2026-12-16 (items 2 and 7) count as set only
-once the owner confirms them; the owner then updates this line. The rules below are settings only GitHub can enforce;
+exists, the deploy job skips itself and succeeds. The setting added on 2026-12-16 (item 7) counts as set only once the
+owner confirms it; the owner then updates this line. The rules below are settings only GitHub can enforce;
 the workflows cannot check them.
 
 1. **Environment `dev`:** deployment branches = **`main` only**. No required reviewers.
-2. **Environment `prod`:** **required reviewers = the owner**, deployment branches/tags = **tags `v*.*.*` only**,
-   **Prevent self-review** off.
+2. **Environment `prod`:** **required reviewers = the owner**, deployment branches/tags = **tags `v*.*.*` only**.
    An unconfigured `prod` still shows the approval prompt before the step-level skip, so the owner approves
    a release even when no host is set yet.
 3. Variables per environment: `DEPLOY_HOST` (empty = deploy skipped), `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (see the

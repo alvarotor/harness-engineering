@@ -14,14 +14,3 @@ The GitHub ruleset of a product repository's `main` branch SHALL require a pull 
 #### Scenario: Ruleset not set yet
 - **WHEN** the owner has not set the ruleset on a product repository
 - **THEN** the owner is asked to complete the GitHub setup step of the product checklist before the first production release
-
-### Requirement: Prod releases wait for the owner
-The `prod` GitHub environment SHALL require the owner as reviewer, with self-review prevention off. Until Q9 is answered, the owner SHALL be the only prod reviewer. The owner MUST set this by hand, and repository validation cannot enforce it.
-
-#### Scenario: Solo owner approves a production release
-- **WHEN** the owner pushes a tag `vX.Y.Z` on a `main` commit and the release waits at the `prod` environment
-- **THEN** the owner can approve it, because self-review prevention is off, and no other person is required
-
-#### Scenario: Second maintainer appears
-- **WHEN** a second person gets push access to the repository
-- **THEN** Q9 MUST be answered by the owner before that person is added as a prod reviewer
