@@ -6,9 +6,19 @@ version: 1
 
 decisions: []
 
-preferences: []
+preferences:
+  - id: P-0001
+    statement: "Solo-by-default repository protection: no CODEOWNERS file; ruleset on main requires a pull request and the required status check, with no bypass (admins included); the owner is the required reviewer of the GitHub environment prod."
+    source: user
+    rationale: "One-person project today. The ruleset and the prod reviewer give the protection that CODEOWNERS would give with several maintainers. Prod approval stays owner-only until Q9 is answered at its trigger."
+    planned_enforced_by: [docs/standards/new-product.md, .github/workflows/release.yml]
+    status: superseded
+    superseded_by: P-0002
 
-resolved_questions: []
+resolved_questions:
+  - id: Q9
+    question: "Who may approve prod deploys? Options: (a) owner only (current rule, ARCHITECTURE §6); (c) any maintainer, once a second person has push access. Owner's direction: (c) at the trigger."
+    resolution: "Answered by the owner on 2026-12-17 with a new option: no approval step. Any developer with push access may push a vX.Y.Z tag on a main commit, which deploys prod; the prod environment has no required reviewers; agents never push release tags (D-0001, ADR 0001)."
 
 # Corrections log: what changed and why, so future sessions don't reintroduce old choices.
 changelog:
@@ -16,3 +26,8 @@ changelog:
     changes:
       - "Q9 added to open_questions: who may approve prod deploys (owner only now; owner's direction: option c once a second person has push access)."
       - "P-0001 added: solo-by-default protection (no CODEOWNERS; main ruleset with PR and required check, no bypass; owner as prod reviewer). No decision entry: the prod rule is unchanged."
+  - date: 2026-12-17
+    changes:
+      - "D-0001 added (ADR 0001): prod releases by any developer with push access, on trust; no required reviewer on prod; agents never push release tags. Changes the ARCHITECTURE §6 starting rule 'tag + owner approval'."
+      - "P-0001 superseded by P-0002: the owner is no longer the prod reviewer; no CODEOWNERS and the main ruleset stay; human review optional."
+      - "Q9 resolved (new option: any developer with push access, no approval step) and moved to resolved_questions."

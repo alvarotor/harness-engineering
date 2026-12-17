@@ -63,8 +63,9 @@ Every role documents its own work in the same step and lists the docs in its han
 Never silently make expensive, security-sensitive or hard-to-reverse decisions: ask the owner.
 Owner approval is always required for (the only list; other files link here): starting a lane M or L change
 (proposal approval), accepting or superseding decisions, installing developer tools, new infrastructure or external
-services, security-sensitive changes, production deploys, infrastructure-as-code `apply`, destructive migrations,
-lowering a quality gate.
+services, security-sensitive changes, infrastructure-as-code `apply`, destructive migrations, lowering a quality gate.
+Agents never push release tags or trigger prod deploys: a human pushes the `vX.Y.Z` tag, and that act is the release
+approval ([D-0001](docs/adr/0001-prod-release-by-developers.md)).
 
 ## 8. Hard rules (the source wins)
 | Rule | Source |
@@ -76,7 +77,7 @@ lowering a quality gate.
 | Every deployable: container, non-root, env config, ops port 8081 `/livez` `/readyz` | [ARCHITECTURE §9](ARCHITECTURE.md#9-service-runtime-contract-every-deployable) |
 | No secrets in git; Traefik is the only exposed container | [ARCHITECTURE §7](ARCHITECTURE.md#7-security-model-baseline-owasp-asvs-l1) |
 | Unit tests for all code, coverage ≥ 80 %, e2e for user flows when possible | [testing.md](docs/standards/testing.md) |
-| Every command runs through `make`; CI calls `make` targets; prod only from a tag `vX.Y.Z` with owner approval | [ARCHITECTURE §6](ARCHITECTURE.md#6-delivery-and-environments) |
+| Every command runs through `make`; CI calls `make` targets; prod only from a tag `vX.Y.Z` on `main`, pushed by a human (never an agent) | [ARCHITECTURE §6](ARCHITECTURE.md#6-delivery-and-environments) |
 | No new infrastructure (broker, gateway, cache, Kubernetes…) before its trigger: start simple and reversible | [ARCHITECTURE §13](ARCHITECTURE.md#13-deferred-components-and-trigger-conditions) |
 
 ## 9. Commands

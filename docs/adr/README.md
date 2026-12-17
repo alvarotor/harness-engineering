@@ -3,8 +3,9 @@
 Format: short MADR. One decision per file: `NNNN-kebab-title.md`, numbered from `0001`. The ADR number equals the
 decision number in [`../decisions/registry.yaml`](../decisions/registry.yaml).
 
-The template ships with **no ADRs**: its starting rules live in [`ARCHITECTURE.md`](../../ARCHITECTURE.md),
-[`docs/standards/`](../standards/) and the `AGENTS.md` files. A product's first architectural decision is ADR `0001`.
+The template's starting rules live in [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`docs/standards/`](../standards/)
+and the `AGENTS.md` files. The template's own ADRs (from `0001`) are inherited by each product repository, whose ADRs
+continue the numbering.
 
 - Edit `proposed` ADRs freely.
 - Never edit the decision text of an `accepted` ADR. To change it, write a new ADR with `Supersedes: NNNN`
@@ -16,3 +17,4 @@ Status values: `proposed` → `accepted` → (`superseded` | `deprecated`). `dep
 
 | ADR | Title | Status | Source |
 |---|---|---|---|
+| [0001](0001-prod-release-by-developers.md) | Prod releases by any developer with push access, on trust | accepted | user |

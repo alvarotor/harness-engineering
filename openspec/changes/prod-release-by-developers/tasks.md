@@ -5,7 +5,7 @@ Docs, decision records and workflow comments: no code, no unit tests. Verificati
 
 ## 1. Decision records (architect)
 
-- [ ] 1.1 `docs/decisions/registry.yaml`: add D-0001 (accepted, `source: user`, `adr: docs/adr/0001-prod-release-by-developers.md`, rationale, `enforced_by` per design D1); replace P-0001 with P-0002 (design D2); remove Q9 from `open_questions`; drop the P-0001 comment. Verify: `make harness` passes.
+- [ ] 1.1 `docs/decisions/registry.yaml`: add D-0001 (accepted, `source: user`, `adr: docs/adr/0001-prod-release-by-developers.md`, `enforced_by` per design D1; the rationale lives in the ADR, decisions have no `rationale` field); replace P-0001 with P-0002 (design D2); remove Q9 from `open_questions`; drop the P-0001 comment. Verify: `make harness` passes.
 - [ ] 1.2 `docs/decisions/history.yaml`: P-0001 with `status: superseded`, `superseded_by: P-0002`; Q9 in `resolved_questions` with `resolution`; changelog lines dated 2026-12-17 (D-0001, P-0001 → P-0002, Q9 resolved). Verify: `make harness` passes.
 - [ ] 1.3 `docs/adr/0001-prod-release-by-developers.md` (short MADR, `- Status: accepted`, `- Source: user`) and its row in `docs/adr/README.md`. Verify: `make harness` passes (R-REG-002, R-REG-003).
 

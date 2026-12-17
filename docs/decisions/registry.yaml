@@ -7,21 +7,26 @@
 # - planned_enforced_by: enforcement that arrives with later changes (not validated)
 # - a decision with `scope` (services/* or apps/*) and `default_language` overrides the built-in language default
 #   (go for services, typescript for apps) and may list `exceptions` (path, language, reason) (R-CAT-002).
-# The template starts with no decisions: its starting rules live in ARCHITECTURE.md, docs/standards/ and AGENTS.md.
-# The product's decisions start at D-0001 and preferences at P-0001.
+# The template's starting rules live in ARCHITECTURE.md, docs/standards/ and AGENTS.md. Its few entries (D-0001 and
+# P-0002) are inherited by each product repository, whose own entries continue the numbering.
 # Change accepted entries only through an OpenSpec change (see CONTRIBUTING.md).
 
 version: 1
 
-decisions: []
+decisions:
+  - id: D-0001
+    title: Prod releases by any developer with push access, on trust (no approval step)
+    status: accepted
+    source: user
+    adr: docs/adr/0001-prod-release-by-developers.md
+    enforced_by: [ARCHITECTURE.md, AGENTS.md, infra/README.md, .github/workflows/release.yml]
 
 preferences:
-  # Owner-stated governance convention. The prod approval rule itself is ARCHITECTURE §6 (starting rule); Q9 decides its change.
-  - id: P-0001
-    statement: "Solo-by-default repository protection: no CODEOWNERS file; ruleset on main requires a pull request and the required status check, with no bypass (admins included); the owner is the required reviewer of the GitHub environment prod."
+  - id: P-0002
+    statement: "Repository protection without CODEOWNERS: ruleset on main requires a pull request, 0 approvals and the required status checks check and security, with no bypass (admins included). Human review is optional; the reviewer agent is the code-quality gate before merge in lanes M and L, not a deploy gate."
     source: user
-    rationale: "One-person project today. The ruleset and the prod reviewer give the protection that CODEOWNERS would give with several maintainers. Prod approval stays owner-only until Q9 is answered at its trigger."
-    planned_enforced_by: [docs/standards/new-product.md, .github/workflows/release.yml]
+    rationale: "Developers work on trust (D-0001). The ruleset keeps every change on main behind the checks; review between people stays possible but is not enforced."
+    enforced_by: [docs/standards/new-product.md, infra/README.md]
 
 assumptions: []
 
@@ -52,6 +57,3 @@ open_questions:
   - id: Q8
     question: Frontend framework and rendering mode (SPA, server-rendered, static); depends on SEO needs.
     needed_by: the first frontend
-  - id: Q9
-    question: "Who may approve prod deploys? Options: (a) owner only (current rule, ARCHITECTURE §6); (c) any maintainer, once a second person has push access. Owner's direction: (c) at the trigger."
-    needed_by: before a second person gets push access to the repository

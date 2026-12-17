@@ -27,7 +27,6 @@ Accepted for the template. A product's owner reviews and confirms them when star
 | Deploy user is in the `docker` group (root-equivalent on the host) | One dedicated host per environment; SSH only with the deploy key and a pinned host key. Revisit with hosting (Q6) |
 | CI installs OpenSpec with `npm install -g` without a lockfile | Exact version pinned; CI-only. Revisit when the repo has a Node lockfile |
 | Committed dev-only Postgres password in `infra/env/local/` | Local only; deploy never reads `infra/env/local` |
-| Unconfigured prod still shows the approval prompt before the deploy skips | Approve only when a real host is configured |
 | No HSTS or security headers yet | Add a Traefik headers middleware before the first public route |
 | Fixable HIGH/CRITICAL CVEs in third-party infra images (e.g. Postgres OS packages and bundled `gosu`) | Internal networks only, never published; a non-blocking CI job reports them; bump pinned digests when upstream rebuilds |
 | Postgres starts as root for its init, then drops to uid 70 | Official image behaviour; data network only |
@@ -35,6 +34,9 @@ Accepted for the template. A product's owner reviews and confirms them when star
 | No image signing or provenance | Images deployed by digest from GHCR; add signing when a second publisher or third-party consumers appear |
 | Post-deploy smoke test accepts any status below 500 | No public route exists yet; require an expected status on a health path with the first public route |
 | Traefik does not reject encoded dots (`%2e`) in paths (no option exists) | Go `net/http` routing cleans paths; backends must normalise and reject `..`; add a middleware with the first public route if needed |
+| Anyone with write access can deploy prod by pushing a `vX.Y.Z` tag (no approval step, [ADR 0001](../adr/0001-prod-release-by-developers.md)) | Write access only for trusted developers; agents never push release tags; only admins may move or delete release tags; organisational approval between people where wanted |
+| A tag on a commit not on `main` runs that commit's `release.yml` with prod secrets; the ancestry check can be edited by whoever pushes the tag, so it is a fast fail, not a gate | `prod` accepts only `v*.*.*` tags, so branch runs get no prod secrets; same trust boundary as the risk above |
+| A leaked credential that can push tags can deploy prod and read `DEPLOY_SSH_KEY` (root-equivalent on the host) | 2FA for everyone with write access; agents never push tags; rotate `DEPLOY_SSH_KEY` and revoke the credential on any suspected leak |
 | GDPR applicability undetermined | Personal-data inventory kept current; decide once the launch country is known (Q3) |
 
 ## Security review triggers

@@ -86,16 +86,19 @@ Breaking contract changes need a new version package (`v<N+1>`). Messaging, when
 |---|---|---|---|---|
 | local | developer machine, `make up` | built locally | — | `infra/env/local/*.env` (dev-only values) |
 | dev | a Linux host with Docker Compose, over SSH | GHCR, by digest | merge to `main` | GitHub Environment `dev` → `0600` secret files |
-| prod | a Linux host with Docker Compose, over SSH | **same digests** as dev | tag `vX.Y.Z` + owner approval | GitHub Environment `prod` → `0600` secret files |
+| prod | a Linux host with Docker Compose, over SSH | **same digests** as dev | tag `vX.Y.Z` on `main`, pushed by a developer (no approval step) | GitHub Environment `prod` → `0600` secret files |
 
 ```text
 change/<name> ──PR──► pr.yml      make check + checks of changed deployables
 merge to main ──────► main.yml    build every image once (tag = git SHA) → GHCR → deploy dev
-tag vX.Y.Z ─────────► release.yml same digests → owner approval → deploy prod   (rollback: re-run previous tag)
+tag vX.Y.Z ─────────► release.yml tag checks → same digests → deploy prod      (rollback: re-run previous tag)
 ```
 
 - Branches: short-lived `change/<name>` branches into `main`, one OpenSpec change per branch (lane S may use
   `fix/<name>`). `main` is always deployable. GitHub Actions are pinned by commit SHA with least-privilege `permissions:`.
+- Releases work on trust ([ADR 0001](docs/adr/0001-prod-release-by-developers.md)): any developer with push access
+  merges their own pull request (deploys dev) and pushes a `vX.Y.Z` tag on a `main` commit (deploys prod). The
+  `prod` environment has no required reviewers and accepts only `v*.*.*` tags. Agents never push release tags.
 - Deploy: upload Compose files, a non-secret `.env` (digests, domain) and `0600` secret files → `docker compose pull`
   → `up -d --wait` → smoke test. A `migrate` step before `up` is **planned**: it is added to `infra/deploy/deploy.sh`
   with the first service that has a database.
@@ -167,6 +170,7 @@ tag vX.Y.Z ─────────► release.yml same digests → owner app
 | Traefik via labels + socket proxy | routing next to the service; maps to Kubernetes IngressRoute | Docker API access (mitigated by a read-only proxy) |
 | Product choices deferred | no rework when the product is chosen | the first product sessions must answer the open questions in the registry |
 | Build every image on each merge | simple, always a full release set | slower CI as deployables grow |
+| Prod releases on trust (ADR 0001) | no single person blocks a release | anyone with write access can deploy prod (accepted risks in `security.md`) |
 
 ## 12. Kubernetes migration path
 
