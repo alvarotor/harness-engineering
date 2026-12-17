@@ -28,9 +28,11 @@ for one person, and trusts the people who have push access.
 
 - Faster releases; no single person blocks prod.
 - Accepted risks, recorded in `docs/standards/security.md`: anyone with write access can deploy prod; a tag on a
-  commit not on `main` runs that commit's `release.yml` with prod secrets (the ancestry check is a fast fail that the
-  tag pusher can edit, not a gate); a leaked credential that can push tags can deploy prod and read `DEPLOY_SSH_KEY`.
-  Mitigations: 2FA for everyone with write access; agents never push tags.
+  commit not on `main` lets any tag-triggered workflow at that commit use the prod secrets, so unreviewed code can
+  reach prod (the ancestry check is a fast fail that the tag pusher can edit, not a gate); a leaked credential that
+  can push tags can deploy prod and read `DEPLOY_SSH_KEY` and `DEPLOY_ENV_FILE`. Mitigations: 2FA for everyone with
+  write access, no write deploy keys, expiring fine-grained tokens; "agents never push tags" is an agent rule, not
+  technically enforced.
 - Q9 is resolved; P-0001 is superseded by P-0002.
 - Enforced by: `.github/workflows/release.yml` (fast-fail checks), the GitHub setup checklist in `infra/README.md`
   (settings the owner sets by hand), `ARCHITECTURE.md` §6 and `AGENTS.md` §7–§8.
