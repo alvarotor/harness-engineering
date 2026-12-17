@@ -52,7 +52,7 @@ mv "$tmp" "$dest"
 echo "created $dest from templates/go-service"
 cat <<EOF
 Next steps:
-  1. Add the catalog entry (status: planned) through an approved OpenSpec change (lane L).
+  1. Set its catalog entry to status: active (the approved OpenSpec change, lane L, added it as planned).
      The first product service needs Q1 answered (docs/standards/new-product.md).
   2. make -C $dest test
 EOF

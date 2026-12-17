@@ -96,7 +96,7 @@ func validRepo(t *testing.T) string {
 	root := t.TempDir()
 	files := map[string]string{
 		"AGENTS.md":       "See [arch](ARCHITECTURE.md#1-system-context), [web](https://example.com).\n```\n[ignored](missing.md)\n```\n",
-		"ARCHITECTURE.md": "services/core services/auth apps/web\n",
+		"ARCHITECTURE.md": "services/core\n",
 		"CONTRIBUTING.md": "x", "Makefile": "x",
 		registryPath:                           fixtureRegistry,
 		catalogPath:                            fixtureCatalog,
@@ -325,7 +325,7 @@ func TestEachRuleDetectsItsViolation(t *testing.T) {
 		{"unimplemented rule", "R-DOC-002", func(t *testing.T, r string) {
 			replace(t, r, validationPath, "| R-DOC-003", "| R-NEW-001 | x | x |\n| R-DOC-003")
 		}},
-		{"catalog path not in architecture", "R-DOC-003", func(t *testing.T, r string) { write(t, r, "ARCHITECTURE.md", "services/core apps/web") }},
+		{"active catalog path not in architecture", "R-DOC-003", func(t *testing.T, r string) { write(t, r, "ARCHITECTURE.md", "services/auth apps/web") }},
 		{"compose port on non-edge service", "R-COMPOSE-001", func(t *testing.T, r string) {
 			write(t, r, "infra/compose/base.yaml", "services:\n  api:\n    ports: [\"8080:8080\"]\n")
 		}},

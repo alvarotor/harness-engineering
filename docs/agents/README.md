@@ -29,7 +29,7 @@ What each kind of change must update. The author does it, and documentation veri
 |---|---|---|
 | a decision, preference or convention | `docs/decisions/registry.yaml` (+ `changelog` in `history.yaml`), ADR + ADR index, affected `docs/standards`, `AGENTS.md` files | architect |
 | a deployable's behavior, config or env vars | its `README.md` (purpose, env vars, commands), its `AGENTS.md` if rules change | implementer |
-| deployables, ownership, data or dependencies | `docs/catalog/services.yaml` (+ dependency diagram), `ARCHITECTURE.md` §2 | planner (planned), implementer (active) |
+| deployables, ownership, data or dependencies | `docs/catalog/services.yaml`; when the deployable becomes `active`, also the dependency diagram in `docs/catalog/README.md` and `ARCHITECTURE.md` §2 | planner (`planned` entry), implementer (`active`, diagram, §2) |
 | a contract | the proto comments; `contracts/openapi` regenerated | implementer |
 | personal data fields | the catalog's `personal_data` | implementer |
 | infra, Compose, CI, deploys | `infra/**/README.md`, the deploy/rollback notes in the change, `ARCHITECTURE.md` §6 if topology changes | devops |

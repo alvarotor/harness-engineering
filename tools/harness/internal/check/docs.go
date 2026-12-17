@@ -192,7 +192,7 @@ func checkArchitectureMentions(r *Repo) []Violation {
 	}
 	var out []Violation
 	for _, d := range r.Catalog.Deployables {
-		if d.Status != "deprecated" && !bytes.Contains(arch, []byte(d.Path)) {
+		if d.Status == "active" && !bytes.Contains(arch, []byte(d.Path)) {
 			out = append(out, Violation{"R-DOC-003", "ARCHITECTURE.md", d.Path + " is in the catalog but not in ARCHITECTURE.md", "add it to the service boundaries table (§2)"})
 		}
 	}

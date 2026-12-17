@@ -30,7 +30,7 @@ Rule IDs are stable. `tools/harness` fails (R-DOC-002) if a rule exists in code 
 | R-SCOPE-001 | Scoped `AGENTS.md` exist for `apps/`, `services/`, `contracts/`, `infra/` | Restore the file |
 | R-DOC-001 | Relative Markdown links resolve (archived changes, generated tool files and dependencies are skipped) | Fix the link or restore the target |
 | R-DOC-002 | Rules in code and in this table match | Document the rule here, or remove the stale row |
-| R-DOC-003 | Every catalog deployable path is mentioned in `ARCHITECTURE.md` | Update ARCHITECTURE.md §2 |
+| R-DOC-003 | Every active catalog deployable path is mentioned in `ARCHITECTURE.md` | Update ARCHITECTURE.md §2 |
 
 ## Other checks run by `make check`
 - `make harness-test`: harness unit tests (coverage ≥ 80 %) and the `scripts/bootstrap.sh` tests (POSIX `sh` with fake tools: OS detection, missing-tool guidance, no installer calls, Termux Docker Compose reporting).
