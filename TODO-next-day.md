@@ -22,3 +22,8 @@ Repo `main` is at `9ed4d46`, with no open PRs.
 
 ## 6. Stale doc section
 - `infra/README.md` "Current results (2026-11-11)" is outdated. Update it together with item 5.
+
+## 7. `infra-images` job fails on every pull request
+- Trivy finds fixable HIGH CVEs in the Go standard library of the Traefik image (for example CVE-2026-97044, CVE-2026-97053), fixed in Go 1.26.12 and 1.27.5. The image is built with Go 1.27.3.
+- The job also failed on the Traefik upgrade PR (#2) and on PRs #4, #5 and #6. It is not a required check, so it does not block merges.
+- Fix: move to a Traefik image built with a fixed Go version, or pin a newer digest. Only if neither is possible, add a reviewed Trivy ignore.
