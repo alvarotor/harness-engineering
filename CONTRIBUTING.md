@@ -52,7 +52,7 @@ Android is not guaranteed.
 | Rename the project slug (once, in a new product repository) | `make rename slug=<kebab-case>` |
 | New backend service (lane L: needs Q1 answered and a `planned` catalog entry first) | `make new-service name=<kebab-case>` |
 | Check the service template still builds and tests | `make template-test` |
-| Release (`vX.Y.Z` on a `main` commit; owner approves the production gate) | `git tag vX.Y.Z && git push origin vX.Y.Z` |
+| Release to prod (`vX.Y.Z` on a `main` commit; a human with push access pushes it, never an agent; no approval step, [ADR 0001](docs/adr/0001-prod-release-by-developers.md)) | `git tag vX.Y.Z && git push origin vX.Y.Z` |
 
 GitHub Actions setup (secrets, environments, branch protection) and the deploy and rollback steps are in
 [`infra/README.md`](infra/README.md). Run `make check` before every handoff.
@@ -75,9 +75,10 @@ behavior change) skips OpenSpec but still runs `make check`.
 
 ## Changing a rule or a decision
 
-The template starts with **no decisions**: its starting rules live in `ARCHITECTURE.md`, `docs/standards/` and the
-`AGENTS.md` files. Each product is its own repository created from this template, and records its own decisions
-from `D-0001` ([`docs/standards/new-product.md`](docs/standards/new-product.md)).
+The template's starting rules live in `ARCHITECTURE.md`, `docs/standards/` and the `AGENTS.md` files, plus a few
+template decisions in the registry (from `D-0001`). Each product is its own repository created from this template; it
+inherits those entries and numbers its own decisions after them
+([`docs/standards/new-product.md`](docs/standards/new-product.md)).
 
 **Changing a starting rule** (for example another default library): open an OpenSpec change that records the new
 choice as a decision (registry entry + ADR when architectural) and updates the rule's file in the same change.

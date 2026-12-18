@@ -1,5 +1,6 @@
 # Tag vX.Y.Z on a commit of main: deploy the images already built for that commit to prod.
-# prod is a GitHub Environment with required reviewers, so the owner approves each release.
+# No approval step (docs/adr/0001-prod-release-by-developers.md): a human with push access pushes the tag, never an agent.
+# prod is a GitHub Environment limited to v*.*.* tags, with no required reviewers.
 # Rollback: re-run this workflow for the previous tag (its images are kept in GHCR by commit SHA).
 name: release
 
@@ -31,7 +32,8 @@ jobs:
             echo "release: tag '$TAG' is not vX.Y.Z" >&2
             exit 1
           fi
-          # Fast fail only. The real gate is the tag ruleset and prod approval (infra/README.md).
+          # Fast fail against mistakes, not a gate: whoever pushes a tag can edit this file at the tagged commit.
+          # The gate is who may push tags (write access); accepted risk in docs/standards/security.md.
           if ! git merge-base --is-ancestor "$SHA" origin/main; then
             echo "release: $SHA (tag $TAG) is not on main; nothing deployed" >&2
             exit 1

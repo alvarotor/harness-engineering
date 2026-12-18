@@ -7,15 +7,26 @@
 # - planned_enforced_by: enforcement that arrives with later changes (not validated)
 # - a decision with `scope` (services/* or apps/*) and `default_language` overrides the built-in language default
 #   (go for services, typescript for apps) and may list `exceptions` (path, language, reason) (R-CAT-002).
-# The template starts with no decisions: its starting rules live in ARCHITECTURE.md, docs/standards/ and AGENTS.md.
-# The product's decisions start at D-0001 and preferences at P-0001.
+# The template's starting rules live in ARCHITECTURE.md, docs/standards/ and AGENTS.md. Its few entries (D-0001 and
+# P-0002) are inherited by each product repository, whose own entries continue the numbering.
 # Change accepted entries only through an OpenSpec change (see CONTRIBUTING.md).
 
 version: 1
 
-decisions: []
+decisions:
+  - id: D-0001
+    title: Prod releases by any developer with push access, on trust (no approval step)
+    status: accepted
+    source: user
+    adr: docs/adr/0001-prod-release-by-developers.md
+    enforced_by: [ARCHITECTURE.md, AGENTS.md, infra/README.md, .github/workflows/release.yml]
 
-preferences: []
+preferences:
+  - id: P-0002
+    statement: "Repository protection without CODEOWNERS: ruleset on main requires a pull request, 0 approvals and the required status checks check and security, with no bypass (admins included). Human review is optional; the reviewer agent is the code-quality gate before merge in lanes M and L, not a deploy gate."
+    source: user
+    rationale: "Developers work on trust (D-0001). The ruleset keeps every change on main behind the checks; review between people stays possible but is not enforced."
+    enforced_by: [docs/standards/new-product.md, infra/README.md]
 
 assumptions: []
 

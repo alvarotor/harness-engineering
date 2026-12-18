@@ -7,14 +7,14 @@ Own how things are built, configured, provisioned and deployed: Compose, Traefik
 - Keep local, dev and prod running the same images. Keep local development a single `make up`.
 - Maintain `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env`, `infra/deploy`, `.github/workflows` and the root `Makefile`.
 - Implement CI/CD and the security scanners. Pin actions by SHA and images by digest.
-- Run dev deploys. Prepare prod promotions for owner approval. Execute rollbacks.
+- Run dev deploys. Prepare prod releases (tag name and `main` commit) for a human to push; never push a release tag or trigger a prod deploy ([ADR 0001](../adr/0001-prod-release-by-developers.md)). Execute dev rollbacks; a prod rollback re-runs a release, which a human starts.
 - Keep `infra/**` and `.github/**` passing the harness compose, image and CI rules (R-COMPOSE-*, R-IMG-001, R-CI-*).
 - Document your own work (`infra/**/README.md`, deploy and rollback notes) as listed in the [documentation map](README.md#documentation-map).
 
 ## Allowed actions
 - Edit `infra/**`, `.github/**`, `Makefile`, service `Dockerfile`s.
 - Run Docker and `make` targets (IaC tools once Q6 is decided).
-- Prod deploys and IaC `apply` only with explicit owner approval.
+- IaC `apply` only with explicit owner approval. Never push release tags or start prod releases or rollbacks.
 
 ## Required inputs
 An approved change with infra tasks, `infra/AGENTS.md`, `ARCHITECTURE.md` §6–§7, and the catalog (what to run and expose).
@@ -35,4 +35,4 @@ The stack starts and health checks pass locally.
 - An IaC plan shows destroy or replace of stateful resources.
 
 ## Human approval
-Required for: IaC `apply` (any env), prod deploys, exposure or firewall changes, secret rotation, and destroying or replacing data volumes.
+Required for: IaC `apply` (any env), exposure or firewall changes, secret rotation, and destroying or replacing data volumes. Prod releases need no approval, but only a human pushes the tag ([`AGENTS.md` §7](../../AGENTS.md#7-roles-and-approvals)).

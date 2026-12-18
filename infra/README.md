@@ -173,13 +173,14 @@ purpose.
 ### GitHub setup checklist (owner, once, before any secret is stored)
 
 Configured on 2026-12-15: items 1, 2, 5–9 and 11–13. Items 3, 4 and 10 wait for a real host (Q6); until `DEPLOY_HOST`
-exists, the deploy job skips itself and succeeds. The rules below are settings only GitHub can enforce; the workflows
-cannot check them.
+exists, the deploy job skips itself and succeeds. Items 2, 7 and 8 were updated and checked through the GitHub API on
+2026-12-17 (releases by developers, [ADR 0001](../docs/adr/0001-prod-release-by-developers.md)). When a setting here
+changes, it counts as set only once the owner confirms it; the owner then updates this line. The rules below are settings only GitHub can enforce;
+the workflows cannot check them.
 
 1. **Environment `dev`:** deployment branches = **`main` only**. No required reviewers.
-2. **Environment `prod`:** **required reviewers = the owner**, deployment branches/tags = **tags `v*.*.*` only**.
-   An unconfigured `prod` still shows the approval prompt before the step-level skip, so the owner approves
-   a release even when no host is set yet.
+2. **Environment `prod`:** **no required reviewers**, deployment branches/tags = **tags `v*.*.*` only**. Releases work
+   on trust: whoever pushes the tag releases ([ADR 0001](../docs/adr/0001-prod-release-by-developers.md)).
 3. Variables per environment: `DEPLOY_HOST` (empty = deploy skipped), `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (see the
    host-key procedure above), `DOMAIN`, `ACME_EMAIL`.
 4. Secrets per environment: `DEPLOY_SSH_KEY` (private key of `DEPLOY_USER`, no passphrase) and `DEPLOY_ENV_FILE`
@@ -187,10 +188,11 @@ cannot check them.
 5. **No repository-level secrets.** Only environment secrets exist, so a PR job cannot read them.
 6. **Fork pull requests get no secrets:** keep "Send secrets to workflows from fork pull requests" off.
 7. **Ruleset `main`** (default branch): pull request required (no approval count, so the owner can merge their own),
-   status checks **`check`** and **`security`** (from the `pr` workflow) required.
-8. **Ruleset `release tags`** (`refs/tags/v*`): creating, moving and deleting tags is restricted to repository admins
-   (bypass). The approver checks the tag commit is on `main` before approving `prod` (the workflow's ancestry check is
-   a fast fail, not the gate).
+   status checks **`check`** and **`security`** (from the `pr` workflow) required, **no bypass actors, admins included**.
+8. **Ruleset `release tags`** (`refs/tags/v*`): **Restrict updates** and **Restrict deletions** on, bypass =
+   **Repository admin** only; **Restrict creations** off, so anyone with write access creates release tags. The person
+   who pushes the tag checks its commit is on `main` (the workflow's ancestry check is a fast fail, not a gate: see the
+   accepted risks in [`security.md`](../docs/standards/security.md#known-accepted-risks-template-defaults)).
 9. **Default workflow permissions:** Settings → Actions → General → "Read repository contents" (read-only), and
    "Allow GitHub Actions to create and approve pull requests" off.
 10. Host prerequisites: Docker Engine and Compose v2; `DEPLOY_USER` in the `docker` group (see the residual risk below);
@@ -210,14 +212,15 @@ git switch main && git pull
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-`release.yml` fails unless the tag is `vX.Y.Z` and its commit is on `main`. It then waits for approval in the
-`prod` environment and deploys the digests built for that commit.
+A human pushes the tag, never an agent; pushing it is the release approval (no approval step in GitHub).
+`release.yml` fails unless the tag is `vX.Y.Z` and its commit is on `main`. It then deploys to the `prod` environment
+the digests built for that commit.
 
 ### Rollback
 
 Re-run the release of the previous tag: GitHub → Actions → `release` → the run for the previous `vX.Y.Z` → **Re-run
-all jobs**, then approve `prod`. Its images stay in GHCR under their commit SHA, so no rebuild happens. Rollback
-changes only images: migrations must be backward compatible (expand/contract).
+all jobs** (a human starts it, never an agent). Its images stay in GHCR under their commit SHA, so no rebuild happens.
+Rollback changes only images: migrations must be backward compatible (expand/contract).
 
 ## CI workflows
 
@@ -227,7 +230,7 @@ changes only images: migrations must be backward compatible (expand/contract).
 | `_deployable.yml` | called by `pr.yml` | `contents: read` | `make -C <path> lint test image`, then `make image-scan` |
 | `main.yml` | push to `main` | caller grants per job | build and push every deployable (`_publish.yml`), then deploy `dev` |
 | `_publish.yml` | called by `main.yml` | `contents: read`, `packages: write` | lint, test, build, scan and push one image under the commit SHA |
-| `release.yml` | tag `v*.*.*` | `contents: read` | tag check, then deploy `prod` (environment approval) |
+| `release.yml` | tag `v*.*.*` | `contents: read` | tag check, then deploy `prod` (environment `prod`, tags only) |
 | `_deploy.yml` | called by `main.yml` and `release.yml` | `contents: read`, `packages: read` | skip or deploy one environment (see above) |
 
 Why `_publish.yml` exists: a called job cannot hold more permissions than its caller. A single reusable workflow with

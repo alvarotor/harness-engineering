@@ -10,7 +10,7 @@ context: |
   Never silently override a recorded decision.
   Lanes (AGENTS.md §6): lane M changes are light (proposal, delta spec, tasks; design only if needed);
   lane L changes use every artifact. Lane S needs no change.
-  Product: not chosen yet (Q1); deferred choices Q1-Q8 are asked at their trigger, never assumed.
+  Product: not chosen yet (Q1); deferred choices (open questions in the registry) are asked at their trigger, never assumed.
   Stage: way of working + first basic architecture; no product features until the owner asks.
 
 rules:
@@ -19,7 +19,7 @@ rules:
     - If the change contradicts an accepted decision, add a "Decision change" section that names the superseding ADR to be written. The owner must approve it explicitly.
     - A new backend service must state its business domain, owned entities/data, and why it is not part of an existing domain.
     - A non-Go backend must justify the core dependency that requires it (docs/standards/engineering.md, Go section).
-    - A change that reaches an open question's needed_by trigger (Q1-Q8) must record the owner's answer as a decision first (docs/standards/new-product.md).
+    - A change that reaches an open question's needed_by trigger (in the registry) must record the owner's answer as a decision first (docs/standards/new-product.md).
   specs:
     - Specs describe observable behavior only; no library or framework names.
     - Every requirement uses SHALL/MUST and has at least one WHEN/THEN scenario.
