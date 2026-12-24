@@ -4,6 +4,8 @@ A reusable product template: a way of working for AI agents and humans, plus a f
 Go and TypeScript product. It has no product features yet. Each product is a new repository created from
 this one.
 
+**Template only:** the template keeps no decision records or specs; see [`CONTRIBUTING.md` "Template only: Changing the template"](CONTRIBUTING.md#template-only-changing-the-template).
+
 ## What it contains
 
 - **Architecture:** Traefik as the only exposed container, gRPC between Go services, one Postgres database per
@@ -24,6 +26,8 @@ this one.
 `make doctor` lists any missing developer tools.
 
 ## Getting started
+
+Any AI tool reads [`AGENTS.md`](AGENTS.md); humans follow [`docs/agents/README.md`](docs/agents/README.md).
 
 ```sh
 make help         # list every target

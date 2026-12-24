@@ -10,6 +10,8 @@ Layer 4 in the precedence model. Decisions referenced by ID win over this file.
   (`lint`, `test`, `build`, `image`).
 - Host developer tools are checked for presence without version pins or a version manager. Application dependencies are pinned by lockfile (`go.sum`, `pnpm-lock.yaml`). Images are pinned by digest.
 - Make targets set `GOTOOLCHAIN=local`: Go never downloads another toolchain implicitly.
+- `make new-service name=<x>` accepts only names matching `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, so a name cannot escape
+  `services/` or `apps/`. A refused name or an existing folder changes nothing.
 
 ## Go (default backend)
 - Backend services are written in Go. Another language only when its core dependency requires it: justify it in

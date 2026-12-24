@@ -10,6 +10,7 @@ Turn owner requests into small, approved OpenSpec changes with clear specs and v
 - For new services: add a `planned` catalog entry and the domain justification.
 - Make every task verifiable and give each task group its own tests and docs.
 - Once review passes and `make check` is green, archive the change (`openspec archive <name>`) and verify the merged specs (`openspec validate --all --strict`).
+**Template only:** a template change sets `skip_specs: true` and its archive folder is deleted in the same pull request ([`CONTRIBUTING.md` "Template only: Changing the template"](../../CONTRIBUTING.md#template-only-changing-the-template)).
 
 ## Allowed actions
 - Edit `openspec/changes/**`, `openspec/specs/**` (only through `openspec archive`) and `docs/catalog/services.yaml` (planned entries only).

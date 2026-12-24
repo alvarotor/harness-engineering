@@ -125,22 +125,30 @@ then show a path, not a value. The Compose files read them from `HARNESS_ENGINEE
 
 Each secret is one file named after its variable in lower case: `POSTGRES_PASSWORD` becomes `secrets/postgres_password`.
 Services read them with the `<NAME>_FILE` convention (`templates/go-service` supports it). Non-secret values and image
-digests stay in the env file. Committing a real secret is a stop-the-line incident: rotate it, then purge it.
+digests stay in the env file. Secret values are never passed on the command line or written into the release env file.
+Committing a real secret is a stop-the-line incident: rotate it, then purge it.
 
 ## Deploy
 
-Environments: `dev` (automatic on merge to `main`) and `prod` (a `vX.Y.Z` tag on a `main` commit, after owner
-approval). Each is one Linux host running Docker Compose, reached over SSH. Hosts are not provisioned by this
-repository yet (Q6).
+Environments: `dev` (automatic on merge to `main`) and `prod` (a `vX.Y.Z` tag on a `main` commit, pushed by a human;
+pushing it is the release approval, see [Release](#release)). Each is one Linux host running Docker Compose, reached
+over SSH. Hosts are not provisioned by this repository yet (Q6).
 
 What `make deploy` does ([`deploy/deploy.sh`](deploy/deploy.sh)):
 
+0. Confirms ([`scripts/confirm.sh`](../scripts/confirm.sh), [`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)): at a
+   terminal you type the environment name (`dev` or `prod`) or the deploy stops. CI does not prompt: with no terminal it
+   runs only when `CI=true`, which GitHub Actions sets. This guards against typos and accidents; it is not an approval.
+   With a terminal attached, the typed answer decides, whatever `CI` is set to. With no terminal and no `CI=true`, the
+   deploy is refused. The check runs before any file is read and before the host is contacted.
 1. Checks the environment name and that `KNOWN_HOSTS` has an entry for `HOST`. Without it the deploy stops.
 2. Turns the secrets file into `0600` files in a temporary folder. Values never reach a log; errors name a line number.
 3. Archives `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env/<env>` and every deployable fragment, plus the
    env file (as `.env`, with `HARNESS_ENGINEERING_SECRETS_DIR=./secrets`) and the secret files. A failed archive stops the deploy.
 4. Sends the archive over SSH with `StrictHostKeyChecking=yes`, `UserKnownHostsFile` set to the pinned file and
    `GlobalKnownHostsFile=/dev/null`. On the host, `~/harness-engineering` is `755`, `.env` and `secrets/` keep their modes.
+   In CI, the runner's copies of the SSH key, the known-hosts file and the env files are removed after the deploy step,
+   on success or failure (`_deploy.yml`).
 5. `docker compose ... pull --ignore-buildable`, then `up -d --no-build --remove-orphans --wait`. Migrations go between
    these two steps once a service has a database (commented in the script).
 6. Fails unless every service is running and healthy, and the one-shot `letsencrypt-init` exited with 0. If `DOMAIN`
@@ -149,10 +157,13 @@ What `make deploy` does ([`deploy/deploy.sh`](deploy/deploy.sh)):
 The images are the ones `main.yml` built for the commit (tag = commit SHA, pushed to `ghcr.io/<owner>/harness-engineering-<name>`).
 The release env file holds `IMAGE_<NAME>=ghcr.io/...@sha256:...` (`<NAME>` in upper case with `_`, for example
 `IMAGE_ORDERS_API`), `ENV`, `DOMAIN` and `ACME_EMAIL`. If an image for the commit is missing, or has no digest,
-the deploy fails: `main` has not built that commit.
+the deploy fails: `main` has not built that commit. The lookup runs in `_deploy.yml` before the secrets file and the SSH
+key are written and before `make deploy` runs, so the host is never contacted; the partly written release env file on
+the runner is removed by the cleanup step.
 
 Run a deploy by hand only from a checkout of the commit, with files you created yourself:
 `make deploy ENV=dev HOST=<host> SSH_USER=<user> ENV_FILE=<file> SECRETS_FILE=<file> KNOWN_HOSTS=<file> [SSH_KEY=<file>]`.
+It asks you to type the environment name (`dev` here) before anything runs.
 
 ### Recording the host key (owner)
 
@@ -174,13 +185,13 @@ purpose.
 
 Configured on 2026-12-15: items 1, 2, 5–9 and 11–13. Items 3, 4 and 10 wait for a real host (Q6); until `DEPLOY_HOST`
 exists, the deploy job skips itself and succeeds. Items 2, 7 and 8 were updated and checked through the GitHub API on
-2026-12-17 (releases by developers, [ADR 0001](../docs/adr/0001-prod-release-by-developers.md)). When a setting here
+2026-12-17 (releases by developers, [`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)). When a setting here
 changes, it counts as set only once the owner confirms it; the owner then updates this line. The rules below are settings only GitHub can enforce;
 the workflows cannot check them.
 
 1. **Environment `dev`:** deployment branches = **`main` only**. No required reviewers.
 2. **Environment `prod`:** **no required reviewers**, deployment branches/tags = **tags `v*.*.*` only**. Releases work
-   on trust: whoever pushes the tag releases ([ADR 0001](../docs/adr/0001-prod-release-by-developers.md)).
+   on trust: whoever pushes the tag releases ([`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)).
 3. Variables per environment: `DEPLOY_HOST` (empty = deploy skipped), `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (see the
    host-key procedure above), `DOMAIN`, `ACME_EMAIL`.
 4. Secrets per environment: `DEPLOY_SSH_KEY` (private key of `DEPLOY_USER`, no passphrase) and `DEPLOY_ENV_FILE`
@@ -189,6 +200,8 @@ the workflows cannot check them.
 6. **Fork pull requests get no secrets:** keep "Send secrets to workflows from fork pull requests" off.
 7. **Ruleset `main`** (default branch): pull request required (no approval count, so the owner can merge their own),
    status checks **`check`** and **`security`** (from the `pr` workflow) required, **no bypass actors, admins included**.
+   No CODEOWNERS file. Review between people is optional; the reviewer role is the code-quality gate before merge in
+   lanes M and L, not a deploy gate. Why: the ruleset keeps every change behind the checks.
 8. **Ruleset `release tags`** (`refs/tags/v*`): **Restrict updates** and **Restrict deletions** on, bypass =
    **Repository admin** only; **Restrict creations** off, so anyone with write access creates release tags. The person
    who pushes the tag checks its commit is on `main` (the workflow's ancestry check is a fast fail, not a gate: see the
@@ -279,7 +292,10 @@ CI on 2026-12-15 also reported new fixable HIGH findings in Mailpit and Postgres
   and no secret goes into an environment value or label. Logs, archive and export are denied.
 - **Root on the deploy host (accepted):** `DEPLOY_USER` is in the `docker` group, which is root on the host. A
   leaked `DEPLOY_SSH_KEY` gives host root. Mitigated by a dedicated host, a key that exists only in `prod`/`dev`
-  environments, and reviewers on `prod`.
+  environments, and `prod` accepting only `v*.*.*` tags. `prod` has no required reviewers (releases on trust,
+  [`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)). The leaked tag-push credential and
+  off-`main` tag risks are rows in
+  [`security.md` "Known accepted risks"](../docs/standards/security.md#known-accepted-risks-template-defaults).
 - **Unpinned transitive npm install (accepted by owner):** `openspec@1.14.1` is installed without a lockfile.
 - **Infra image CVEs (owner accepted):** reported in CI by the `infra-images` job, not gated (see Security scans above).
 - **Traefik encoded dots (owner decision):** `%2e` is not denied (see Encoded characters and dots).

@@ -2,6 +2,7 @@
 
 ## Purpose
 Be the last code-quality gate before merge: correctness and design fit.
+Review between people is optional; this role is the code-quality gate before merge in lanes M and L, not a deploy gate.
 Security has its own role ([security-reviewer](security-reviewer.md)). Documentation completeness is checked by [documentation](documentation.md) in lane L and by this role in lane M.
 
 ## Responsibilities
@@ -17,6 +18,11 @@ Security has its own role ([security-reviewer](security-reviewer.md)). Documenta
 - **Security sanity:**
   - Confirm the orchestrator's security-trigger decision and lane.
   - If a security-sensitive change skipped security review, or a lane S/M change touches a lane-L path or topic, the verdict is `changes requested`.
+- **Process pass:** the verdict is `changes requested` when:
+  - a session acting as the orchestrator edited a file;
+  - the change adds a tool-specific agent file ([`AGENTS.md` §8](../../AGENTS.md#8-hard-rules-the-source-wins));
+  - a new target applies or destroys infrastructure or data, or promotes an image to prod, and does not call `scripts/confirm.sh` ([`ARCHITECTURE.md` §6](../../ARCHITECTURE.md#6-delivery-and-environments));
+  - a verification handoff lacks `independent:` or shows the same session produced and verified the change. A new session or another person repeats the verification.
 - Check the Definition of Done.
 
 ## Allowed actions
@@ -35,6 +41,7 @@ A review report:
 
 ## Handoff
 → orchestrator, which routes findings to the owning role, or, when approved, moves on to documentation (lane L) or archive (lane M).
+Handoff field: `independent: new session | other person (<name>)` ([README](README.md#rules-for-every-role)).
 
 ## Stop conditions
 - A blocker is found.

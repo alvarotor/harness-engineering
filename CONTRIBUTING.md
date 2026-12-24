@@ -23,6 +23,8 @@ make doctor                 # same diagnostic, through make
 [`scripts/bootstrap.sh`](scripts/bootstrap.sh) is diagnostic-only: it does not install packages, download
 tools, or invoke package managers. Install tools yourself, or ask an AI agent to install them with your
 approval, then use `make doctor` to check their presence and `make check` to run repository validation.
+The bootstrap identifies Termux before generic Linux and, on Termux, prints `pkg install make` without calling `pkg`;
+`make doctor` names each missing command and exits non-zero; neither installs anything.
 
 | Step | How |
 |---|---|
@@ -52,36 +54,43 @@ Android is not guaranteed.
 | Rename the project slug (once, in a new product repository) | `make rename slug=<kebab-case>` |
 | New backend service (lane L: needs Q1 answered and a `planned` catalog entry first) | `make new-service name=<kebab-case>` |
 | Check the service template still builds and tests | `make template-test` |
-| Release to prod (`vX.Y.Z` on a `main` commit; a human with push access pushes it, never an agent; no approval step, [ADR 0001](docs/adr/0001-prod-release-by-developers.md)) | `git tag vX.Y.Z && git push origin vX.Y.Z` |
+| Release to prod (`vX.Y.Z` on a `main` commit; a human with push access pushes it, never an agent; no approval step, [`ARCHITECTURE.md` §6](ARCHITECTURE.md#6-delivery-and-environments)) | `git tag vX.Y.Z && git push origin vX.Y.Z` |
 
 GitHub Actions setup (secrets, environments, branch protection) and the deploy and rollback steps are in
 [`infra/README.md`](infra/README.md). Run `make check` before every handoff.
 
 ## Change workflow
 
-1. **Explore** (optional): clarify the idea (`/opsx-explore`).
-2. **Propose:** create an OpenSpec change (`/opsx-propose <name>` or `openspec new change <name>`) with
-   `proposal.md`, delta `specs/`, `design.md` (when needed) and `tasks.md`.
+1. **Explore** (optional): talk the idea through first; no command needed.
+2. **Propose:** `openspec new change <name> --description "<text>"`, then write `proposal.md`, delta `specs/`,
+   `design.md` (when needed) and `tasks.md`. Artifact guidance: `openspec instructions <artifact> --change <name>`.
+   Check with `openspec status --change <name>` and `openspec validate <name> --strict`.
    Rules for these artifacts are in [`openspec/config.yaml`](openspec/config.yaml).
 3. **Approve:** the owner approves the proposal (lanes M and L).
-4. **Apply:** implement the tasks in order (`/opsx-apply`). Each task group lands its own tests and docs.
+4. **Apply:** `openspec instructions apply --change <name>` prints the apply context; implement the tasks in order. Each
+   task group lands its own tests and docs.
 5. **Check:** `make check` must pass locally.
-6. **Review:** the reviewer role (code and design; in lane M also docs). Lane L adds the test-engineer, the
-   security-reviewer when a security trigger matches, the documentation role, and the owner for gated items.
-7. **Archive:** `openspec archive <name>` merges the delta specs into `openspec/specs/`. No owner approval needed.
+6. **Review:** the reviewer role (code and design; in lane M also docs) is the code-quality gate before merge; review
+   between people is optional. Lane L adds the test-engineer, the security-reviewer when a security trigger matches, the
+   documentation role, and the owner for gated items.
+7. **Archive:** `openspec archive <name> --yes` merges the delta specs into `openspec/specs/`, then `make spec-validate`. No owner approval needed.
+
+Do not run `openspec init` or `openspec update` in this repository: they write tool-specific instruction files. If one must
+run, use `--tools none` and check `git status` before committing. No generated tool command or skill files are committed.
 
 Every request runs in a lane ([`AGENTS.md` §6](AGENTS.md#6-lanes)). Lane S (no observable
 behavior change) skips OpenSpec but still runs `make check`.
 
 ## Changing a rule or a decision
 
-The template's starting rules live in `ARCHITECTURE.md`, `docs/standards/` and the `AGENTS.md` files, plus a few
-template decisions in the registry (from `D-0001`). Each product is its own repository created from this template; it
-inherits those entries and numbers its own decisions after them
-([`docs/standards/new-product.md`](docs/standards/new-product.md)).
+The template's starting rules live in `ARCHITECTURE.md`, `docs/standards/` and the `AGENTS.md` files. Each product is its
+own repository created from this template ([`docs/standards/new-product.md`](docs/standards/new-product.md)); a product
+starts with empty records (no ADRs, decisions or preferences) and numbers its decisions from `D-0001`.
 
 **Changing a starting rule** (for example another default library): open an OpenSpec change that records the new
 choice as a decision (registry entry + ADR when architectural) and updates the rule's file in the same change.
+
+**Template only:** in the template, the section "Template only: Changing the template" below replaces the "Changing a starting rule" paragraph above.
 
 **Changing an accepted decision.** Accepted decisions are stable on purpose. To change one:
 1. Open an OpenSpec change named `supersede-d-NNNN-<topic>`. Its proposal includes a **Decision change** section:
@@ -98,6 +107,27 @@ choice as a decision (registry entry + ADR when architectural) and updates the r
 **Scoped exceptions** (one service differs from a default) do not supersede a decision. For a non-default language,
 record a decision with `scope: services/*` (or `apps/*`), the `default_language` and an `exceptions` entry with a
 reason, through a change the owner approves.
+
+## Template only: Changing the template
+
+The template keeps no decision records, no specs and no archived changes. A change to a template rule:
+
+1. Open an OpenSpec change with `skip_specs: true` in its `.openspec.yaml` (next to `schema: spec-driven`). A template
+   change has no spec deltas; without `skip_specs`, `openspec validate --strict` fails ("must have at least one delta").
+   The proposal's **Decision change** section names the rule text to edit (not an ADR).
+2. Edit the starting rule files directly: `ARCHITECTURE.md`, `docs/standards/`, `AGENTS.md`, `docs/agents/`, and the
+   harness rules together with `docs/standards/validation.md` (R-DOC-002).
+3. Write no ADR, registry entry, changelog line or spec delta. `skip_specs: true` (step 1) keeps
+   `openspec validate --strict` passing with no deltas.
+4. Each new or changed rule carries a one-line "Why:" and, where a trigger to reconsider it exists, a one-line
+   "Revisit when:".
+5. The architect validates the rule edit: a task in the change's `tasks.md`, with the verdict in the architect's handoff
+   on the pull request. This takes the place of the ADR review; the pull request keeps it after the change folder is
+   deleted.
+6. Review through the pull request, as in lanes M and L.
+7. Retire the change: `openspec archive <name> --yes` (with `skip_specs: true` it exits 0 with a warning), then delete
+   the archive folder in the same pull request. The template keeps no archive.
+8. The pull request and git history are the record.
 
 ## Commits and branches
 
