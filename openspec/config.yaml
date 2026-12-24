@@ -3,7 +3,7 @@ schema: spec-driven
 # Project context injected into every OpenSpec artifact and workflow.
 # Keep this to constraints an agent cannot infer from code. Details live in the linked files.
 context: |
-  Repository = project memory. AGENTS.md is already loaded. Before writing any artifact, read:
+  Repository = project memory. Read AGENTS.md first. Before writing any artifact, read:
   - docs/decisions/registry.yaml (current decisions D-*, preferences P-*, assumptions A-*, open questions Q-*)
   - only the ARCHITECTURE.md sections, docs/standards and ADRs the change touches
   If a request conflicts with a higher layer, report it in the AGENTS.md §4 format and wait for the owner.

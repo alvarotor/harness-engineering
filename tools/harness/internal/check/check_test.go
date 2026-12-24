@@ -131,7 +131,6 @@ func validRepo(t *testing.T) string {
 			b.WriteString("## " + s + "\ntext\n\n")
 		}
 		files["docs/agents/"+role+".md"] = b.String()
-		files[".opencode/agents/"+role+".md"] = "read docs/agents/" + role + ".md"
 	}
 	for p, c := range files {
 		write(t, root, p, c)
@@ -316,8 +315,6 @@ func TestEachRuleDetectsItsViolation(t *testing.T) {
 		}},
 		{"role file missing", "R-AGENT-001", func(t *testing.T, r string) { remove(t, r, "docs/agents/devops.md") }},
 		{"extra role", "R-AGENT-001", func(t *testing.T, r string) { write(t, r, "docs/agents/qa-lead.md", "x") }},
-		{"adapter missing", "R-AGENT-002", func(t *testing.T, r string) { remove(t, r, ".opencode/agents/planner.md") }},
-		{"adapter not pointing to canon", "R-AGENT-002", func(t *testing.T, r string) { write(t, r, ".opencode/agents/planner.md", "you plan") }},
 		{"scoped AGENTS missing", "R-SCOPE-001", func(t *testing.T, r string) { remove(t, r, "infra/AGENTS.md") }},
 		{"broken relative link", "R-DOC-001", func(t *testing.T, r string) { write(t, r, "docs/x.md", "[a](../nope.md)") }},
 		{"broken root link", "R-DOC-001", func(t *testing.T, r string) { write(t, r, "docs/x.md", `[a](/nope.md "t")`) }},

@@ -106,9 +106,9 @@ deployables: ## Deployable paths as a JSON array: changed since BASE, or all wit
 	fi; \
 	printf '%s\n' $$list | awk 'NF { p = p (p == "" ? "" : ",") "\"" $$0 "\"" } END { print "[" p "]" }'
 
-deploy: ## Deploy ENV=dev|prod to HOST (CI calls this; inputs and host-key setup in infra/README.md)
+deploy: ## Deploy ENV=dev|prod to HOST (a terminal asks you to type ENV; CI runs without a prompt; inputs in infra/README.md)
 	@test -n "$(ENV)" -a -n "$(HOST)" -a -n "$(SSH_USER)" -a -n "$(ENV_FILE)" -a -n "$(SECRETS_FILE)" -a -n "$(KNOWN_HOSTS)" || { echo "usage: make deploy ENV=dev|prod HOST=<host> SSH_USER=<user> ENV_FILE=<file> SECRETS_FILE=<file> KNOWN_HOSTS=<file> [SSH_KEY=<file>]"; exit 2; }
-	@sh infra/deploy/deploy.sh "$(ENV)" "$(HOST)" "$(SSH_USER)" "$(ENV_FILE)" "$(SECRETS_FILE)" "$(KNOWN_HOSTS)" "$(SSH_KEY)"
+	@sh scripts/confirm.sh "$(ENV)" && sh infra/deploy/deploy.sh "$(ENV)" "$(HOST)" "$(SSH_USER)" "$(ENV_FILE)" "$(SECRETS_FILE)" "$(KNOWN_HOSTS)" "$(SSH_KEY)"
 
 new-service: ## Generate services/<name> from templates/go-service (name=<kebab-case>)
 	@test -n "$(name)" || { echo "usage: make new-service name=<kebab-case>"; exit 2; }

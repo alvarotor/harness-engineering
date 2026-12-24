@@ -18,7 +18,7 @@ The repository SHALL provide one command that runs all available repository vali
 - **AND** the command exits non-zero
 
 ### Requirement: Validated rule set
-Validation SHALL check at least: required repository files; registry schema, uniqueness and ADR consistency (existence, status, index); that `enforced_by` paths exist; supersession links; service catalog schema; catalog/filesystem agreement for deployables; required files of active deployables; language rules; role definitions and adapters; scoped agent instructions; that relative documentation links resolve; and that every rule is documented.
+Validation SHALL check at least: required repository files; registry schema, uniqueness and ADR consistency (existence, status, index); that `enforced_by` paths exist; supersession links; service catalog schema; catalog/filesystem agreement for deployables; required files of active deployables; language rules; role definitions; scoped agent instructions; that relative documentation links resolve; and that every rule is documented.
 
 #### Scenario: Undocumented deployable
 - **WHEN** a directory exists under `apps/` or `services/` without a catalog entry

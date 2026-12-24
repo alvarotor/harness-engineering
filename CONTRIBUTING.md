@@ -59,16 +59,21 @@ GitHub Actions setup (secrets, environments, branch protection) and the deploy a
 
 ## Change workflow
 
-1. **Explore** (optional): clarify the idea (`/opsx-explore`).
-2. **Propose:** create an OpenSpec change (`/opsx-propose <name>` or `openspec new change <name>`) with
-   `proposal.md`, delta `specs/`, `design.md` (when needed) and `tasks.md`.
+1. **Explore** (optional): talk the idea through first; no command needed.
+2. **Propose:** `openspec new change <name> --description "<text>"`, then write `proposal.md`, delta `specs/`,
+   `design.md` (when needed) and `tasks.md`. Artifact guidance: `openspec instructions <artifact> --change <name>`.
+   Check with `openspec status --change <name>` and `openspec validate <name> --strict`.
    Rules for these artifacts are in [`openspec/config.yaml`](openspec/config.yaml).
 3. **Approve:** the owner approves the proposal (lanes M and L).
-4. **Apply:** implement the tasks in order (`/opsx-apply`). Each task group lands its own tests and docs.
+4. **Apply:** `openspec instructions apply --change <name>` prints the apply context; implement the tasks in order. Each
+   task group lands its own tests and docs.
 5. **Check:** `make check` must pass locally.
 6. **Review:** the reviewer role (code and design; in lane M also docs). Lane L adds the test-engineer, the
    security-reviewer when a security trigger matches, the documentation role, and the owner for gated items.
-7. **Archive:** `openspec archive <name>` merges the delta specs into `openspec/specs/`. No owner approval needed.
+7. **Archive:** `openspec archive <name> --yes` merges the delta specs into `openspec/specs/`, then `make spec-validate`. No owner approval needed.
+
+Do not run `openspec init` or `openspec update` in this repository: they write tool-specific instruction files. If one must
+run, use `--tools none` and check `git status` before committing. No generated tool command or skill files are committed.
 
 Every request runs in a lane ([`AGENTS.md` §6](AGENTS.md#6-lanes)). Lane S (no observable
 behavior change) skips OpenSpec but still runs `make check`.

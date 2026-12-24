@@ -26,9 +26,8 @@ Rule IDs are stable. `tools/harness` fails (R-DOC-002) if a rule exists in code 
 | R-CI-001 | Every `uses:` in `.github/workflows/*.yml` is a full 40-character commit SHA, except local `./` actions and `docker://` references | Pin to the commit SHA and keep the tag in a comment |
 | R-CI-002 | Every workflow has a top-level `permissions:` key, and no `run:` script interpolates `${{ }}` (pass values through `env:`) | Add `permissions: {contents: read}` and widen per job only where needed; move the expression into `env:` |
 | R-AGENT-001 | Each role in `docs/agents/` has all required sections | Add the missing section |
-| R-AGENT-002 | Each role has an OpenCode adapter in `.opencode/agents/` that references its canonical file | Add or fix the adapter |
 | R-SCOPE-001 | Scoped `AGENTS.md` exist for `apps/`, `services/`, `contracts/`, `infra/` | Restore the file |
-| R-DOC-001 | Relative Markdown links resolve (archived changes, generated tool files and dependencies are skipped) | Fix the link or restore the target |
+| R-DOC-001 | Relative Markdown links resolve (archived changes, vendored or generated folders and dependencies are skipped) | Fix the link or restore the target |
 | R-DOC-002 | Rules in code and in this table match | Document the rule here, or remove the stale row |
 | R-DOC-003 | Every active catalog deployable path is mentioned in `ARCHITECTURE.md` | Update ARCHITECTURE.md §2 |
 
@@ -39,6 +38,10 @@ Rule IDs are stable. `tools/harness` fails (R-DOC-002) if a rule exists in code 
 - `go -C tools/harness test` also runs `scripts/new-service.sh` on a copy of the template (name rules, refusal without changes, generated service tests).
 - `go -C tools/harness test` also runs `scripts/rename.sh` on a copy of the repository (every slug form replaced, file modes kept, the renamed harness builds, refusal without changes).
 - `go -C tools/harness test` also runs `infra/deploy/deploy.sh` against a fake `ssh`: no `ssh` call without a pinned host key, secrets staged as 0600 files, `StrictHostKeyChecking=yes` on every call (skipped when `sh`, `tar` or `ssh-keygen` is missing).
+- `go -C tools/harness test` also runs `scripts/confirm.sh` (ADR 0003): typed name at a pseudo-terminal from util-linux
+  `script` (skipped when `script` is missing), refusal without a terminal unless `CI=true`; and the real `make deploy`
+  with a fake `ssh`: without a terminal or `CI` it refuses before `deploy.sh` runs, also with `-i` and `MAKEFLAGS=i`;
+  with `CI=true` it reaches `deploy.sh`.
 - `make spec-validate`: `openspec validate --all --strict`.
 
 ## Planned (arrive with the code they check)

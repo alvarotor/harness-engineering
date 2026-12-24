@@ -30,7 +30,7 @@ var roleSections = []string{
 var scopedAgents = []string{"apps/AGENTS.md", "services/AGENTS.md", "contracts/AGENTS.md", "infra/AGENTS.md"}
 
 // Directories whose Markdown is generated, vendored or frozen.
-var skipDirs = []string{".git", "node_modules", "vendor", "dist", "coverage", "openspec/changes/archive", ".opencode/skills", ".opencode/commands"}
+var skipDirs = []string{".git", "node_modules", "vendor", "dist", "coverage", "openspec/changes/archive"}
 
 var (
 	linkRe    = regexp.MustCompile(`\]\(([^)\s]+)(?:\s+"[^"]*")?\)`)
@@ -71,18 +71,6 @@ func checkRoleSections(r *Repo) []Violation {
 	for _, e := range entries {
 		if !e.IsDir() && strings.HasSuffix(e.Name(), ".md") && !known[e.Name()] {
 			out = append(out, Violation{"R-AGENT-001", "docs/agents/" + e.Name(), "unknown role; the role set is fixed", "merge it into an existing role, or add it through an architect decision change (and update tools/harness Roles)"})
-		}
-	}
-	return out
-}
-
-func checkRoleAdapters(r *Repo) []Violation {
-	var out []Violation
-	for _, role := range Roles {
-		rel := ".opencode/agents/" + role + ".md"
-		data, err := r.read(rel)
-		if err != nil || !bytes.Contains(data, []byte("docs/agents/"+role+".md")) {
-			out = append(out, Violation{"R-AGENT-002", rel, "OpenCode adapter missing or not pointing to docs/agents/" + role + ".md", "create the adapter; its body must reference the canonical role file"})
 		}
 	}
 	return out

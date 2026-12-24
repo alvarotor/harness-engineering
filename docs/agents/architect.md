@@ -14,7 +14,6 @@ Keep the architecture coherent, explicit and minimal. Owns decisions and their l
 ## Allowed actions
 - Edit `docs/adr/**`, `docs/decisions/**`, `docs/standards/**`, `docs/agents/**`, `ARCHITECTURE.md`, `AGENTS.md` files, `openspec/config.yaml`.
 - Record owner answers to open questions (in the registry) as decisions and move the question to `history.yaml` as resolved.
-- Propose edits to agent adapters (`.opencode/**`, `opencode.json`); each one needs owner approval.
 - Read anything. Run `make check`, `openspec` and read-only commands.
 - Must not edit application code, infra or workflows.
 

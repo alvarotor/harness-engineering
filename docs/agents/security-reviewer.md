@@ -35,6 +35,7 @@ Every checklist item is marked checked or not applicable. Scanner commands were 
 
 ## Handoff
 → orchestrator, which routes findings to the owning role. Critical or high findings, and any accepted risk, go to the owner.
+Handoff field: `independent: new session | other person (<name>)` ([README](README.md#rules-for-every-role)).
 
 ## Stop conditions
 - A critical or high finding.

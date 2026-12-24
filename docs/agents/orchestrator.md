@@ -13,16 +13,16 @@ Run work in the right order through the right roles, and enforce the gates. It c
   following [`new-product.md`](../standards/new-product.md); route the answer to the architect to record it.
 - Decide whether security review is triggered, using the paths and topics in [`security.md`](../standards/security.md#security-review-triggers).
 - Run `make doctor` only when the owner explicitly asks to check developer-tool availability (see [`AGENTS.md` §9](../../AGENTS.md#9-commands)).
-- Delegate with paths and IDs, not pasted file contents; subagents read what they need.
+- Delegate with paths and IDs, not pasted file contents. Subagents are optional; any tool or person that runs a role reads what it needs.
 - Reject a handoff that lacks evidence (commands run and their real output). Send it back to the same role.
 - Route findings back: test failures → implementer/devops; review or security findings → the role that owns the file.
 - Keep track of where the change stands (`openspec status --change <name>`) and report progress to the owner.
 - Stop at every owner gate and never decide on the owner's behalf.
 
 ## Allowed actions
-- Launch the other roles as subagents. Read anything.
+- Launch the other roles as subagents (optional: any tool or person may run them). Read anything.
 - Run read-only commands: `make check`, `openspec status|list|show|validate`, `git status|diff|log`.
-- No file edits. Archiving (`openspec archive`) is delegated to the planner once review passes.
+- Edits no files, by role convention; review catches a violation. Archiving (`openspec archive`) is delegated to the planner once review passes.
 
 ## Required inputs
 The owner request, `AGENTS.md`, active changes (`openspec list`), and the role definitions in this folder.

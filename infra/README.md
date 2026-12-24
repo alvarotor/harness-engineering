@@ -135,6 +135,9 @@ repository yet (Q6).
 
 What `make deploy` does ([`deploy/deploy.sh`](deploy/deploy.sh)):
 
+0. Confirms ([`scripts/confirm.sh`](../scripts/confirm.sh), [ADR 0003](../docs/adr/0003-deploy-confirmation.md)): at a
+   terminal you type the environment name (`dev` or `prod`) or the deploy stops. CI does not prompt: with no terminal it
+   runs only when `CI=true`, which GitHub Actions sets. This guards against typos and accidents; it is not an approval.
 1. Checks the environment name and that `KNOWN_HOSTS` has an entry for `HOST`. Without it the deploy stops.
 2. Turns the secrets file into `0600` files in a temporary folder. Values never reach a log; errors name a line number.
 3. Archives `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env/<env>` and every deployable fragment, plus the
@@ -153,6 +156,7 @@ the deploy fails: `main` has not built that commit.
 
 Run a deploy by hand only from a checkout of the commit, with files you created yourself:
 `make deploy ENV=dev HOST=<host> SSH_USER=<user> ENV_FILE=<file> SECRETS_FILE=<file> KNOWN_HOSTS=<file> [SSH_KEY=<file>]`.
+It asks you to type the environment name (`dev` here) before anything runs.
 
 ### Recording the host key (owner)
 

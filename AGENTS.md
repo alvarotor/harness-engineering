@@ -58,7 +58,7 @@ The orchestrator classifies every request. When in doubt, take the higher lane.
 Archiving needs no owner approval. Never claim a check passed unless you ran it and saw it pass.
 
 ## 7. Roles and approvals
-Roles: [`docs/agents/`](docs/agents/README.md). The orchestrator is the default entry point and never edits.
+Roles: [`docs/agents/`](docs/agents/README.md). The orchestrator is the entry point and never edits.
 Every role documents its own work in the same step and lists the docs in its handoff.
 Never silently make expensive, security-sensitive or hard-to-reverse decisions: ask the owner.
 Owner approval is always required for (the only list; other files link here): starting a lane M or L change
@@ -79,6 +79,8 @@ approval ([D-0001](docs/adr/0001-prod-release-by-developers.md)).
 | Unit tests for all code, coverage ≥ 80 %, e2e for user flows when possible | [testing.md](docs/standards/testing.md) |
 | Every command runs through `make`; CI calls `make` targets; prod only from a tag `vX.Y.Z` on `main`, pushed by a human (never an agent) | [ARCHITECTURE §6](ARCHITECTURE.md#6-delivery-and-environments) |
 | No new infrastructure (broker, gateway, cache, Kubernetes…) before its trigger: start simple and reversible | [ARCHITECTURE §13](ARCHITECTURE.md#13-deferred-components-and-trigger-conditions) |
+| No tool-specific agent configuration committed; review checks it | [ADR 0002](docs/adr/0002-agent-free-repository.md) |
+| `make deploy` and future destructive targets confirm before they run | [ADR 0003](docs/adr/0003-deploy-confirmation.md) |
 
 ## 9. Commands
 `make help` · `make check` (run before every handoff) · `make harness-test` · `make spec-validate` · `make doctor`.

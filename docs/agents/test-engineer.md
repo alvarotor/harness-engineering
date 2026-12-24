@@ -25,7 +25,8 @@ A scenario → test mapping table, new or updated tests, coverage numbers per de
 All test targets pass twice in a row (flakiness check), coverage ≥ 80 %, `make check` passes.
 
 ## Handoff
-→ orchestrator. Next: security-reviewer if triggered, then reviewer. Failures go back to the implementer, with failing scenarios and reproduction steps.
+→ orchestrator (next: security-reviewer if triggered, then reviewer). Failures go back to the implementer, with failing scenarios and reproduction steps.
+Handoff field: `independent: new session | other person (<name>)` ([README](README.md#rules-for-every-role)).
 
 ## Stop conditions
 - A spec scenario is untestable as written → planner.

@@ -1,12 +1,12 @@
 # Agent roles
 
-Nine roles with no overlap. Each role file is the **canonical, tool-neutral contract**.
-Tool adapters (e.g. `.opencode/agents/<role>.md`) only add permissions and point here (R-AGENT-002).
+Nine roles with no overlap. Each role file is the **canonical, tool-neutral contract** and the only definition of a role.
+Any AI agent or a person follows it; no tool-specific file repeats or extends it.
 
 | Role | One-line purpose | Writes to |
 |---|---|---|
 | [orchestrator](orchestrator.md) | Sequences the work, enforces evidence and owner gates. **Entry point** | nothing (delegates only) |
-| [architect](architect.md) | Owns decisions, boundaries and decision changes | `docs/adr`, `docs/decisions`, `ARCHITECTURE.md`, `docs/standards`, `docs/agents`, `AGENTS.md` files; agent adapters with owner approval |
+| [architect](architect.md) | Owns decisions, boundaries and decision changes | `docs/adr`, `docs/decisions`, `ARCHITECTURE.md`, `docs/standards`, `docs/agents`, `AGENTS.md` files |
 | [planner](planner.md) | Turns requests into approved OpenSpec changes; archives them | `openspec/changes/**`, `openspec/specs/**` (archive), `docs/catalog` (planned entries) |
 | [implementer](implementer.md) | Implements tasks with unit and integration tests, and documents them | code, migrations, contracts, service docs |
 | [test-engineer](test-engineer.md) | Independent verification: coverage gaps, contract, migration and e2e tests | tests, `e2e/` |
@@ -65,3 +65,15 @@ Any role that finds a change is riskier than its lane (touches a lane-L path or 
 - Handoff message:
   `HANDOFF <from> → <to> | change: <name> | done: … | docs: <files updated, or "none needed: reason"> | evidence: <commands + results> | open: …`.
 - **Owner approval:** every gated item in [`AGENTS.md` §7](../../AGENTS.md#7-roles-and-approvals).
+- **Independence:** test-engineer, security-reviewer, reviewer and documentation start in a **new session** or are run by
+  **another person** than the one who produced the change. Their handoff adds the field
+  `independent: new session | other person (<name>)`. A verification handoff without it is returned by the orchestrator.
+- **Where handoffs live:** in the change's `tasks.md` (under the task they close) or in the pull request description.
+  Chat is not evidence.
+
+## Without an agent tool
+Any person, or any AI tool that reads [`AGENTS.md`](../../AGENTS.md), follows the same flow:
+1. Read `AGENTS.md` §1, your role file and the lane (`AGENTS.md` §6).
+2. Run the flow in order with `make` and the `openspec` CLI ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+3. Record each handoff in the change's `tasks.md` or the pull request, with the `independent` field where it applies.
+4. Stop at every owner gate (`AGENTS.md` §7).

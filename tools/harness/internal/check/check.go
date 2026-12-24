@@ -56,7 +56,6 @@ func Rules() []Rule {
 		{"R-CI-001", checkActionPins},
 		{"R-CI-002", checkWorkflowHardening},
 		{"R-AGENT-001", checkRoleSections},
-		{"R-AGENT-002", checkRoleAdapters},
 		{"R-SCOPE-001", checkScopedAgents},
 		{"R-DOC-001", checkLinks},
 		{"R-DOC-002", checkRulesDocumented},

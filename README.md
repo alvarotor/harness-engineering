@@ -25,6 +25,8 @@ this one.
 
 ## Getting started
 
+Any AI tool reads [`AGENTS.md`](AGENTS.md); humans follow [`docs/agents/README.md`](docs/agents/README.md).
+
 ```sh
 make help         # list every target
 make check        # run all validations (run before every handoff)

@@ -18,3 +18,5 @@ Status values: `proposed` → `accepted` → (`superseded` | `deprecated`). `dep
 | ADR | Title | Status | Source |
 |---|---|---|---|
 | [0001](0001-prod-release-by-developers.md) | Prod releases by any developer with push access, on trust | accepted | user |
+| [0002](0002-agent-free-repository.md) | Agent-free repository: roles as docs, no tool-specific agent configuration committed | accepted | user |
+| [0003](0003-deploy-confirmation.md) | Confirmation before every deploy: typed environment name at a terminal, CI only without one | accepted | user |

@@ -24,7 +24,7 @@ Product repositories do not receive later harness changes automatically. Port th
 8. **Answer Q1 with the owner** (product, users and roles, tenancy). Record the answer as a decision in the registry
    (and an ADR when architectural), then move the question to `history.yaml` as resolved. Answer the other open
    questions only when a first slice needs them (their triggers: see the section below).
-9. **Write the product's first OpenSpec proposal** (`openspec-propose`), lane L. This is the first change in the repo.
+9. **Write the product's first OpenSpec proposal** (`openspec new change <name>`), lane L. This is the first change in the repo.
 10. **Start with a few coarse services**. Each new service is lane L and needs its catalog entry (`planned`),
    its business domain and a `make new-service name=<kebab-case>`.
 

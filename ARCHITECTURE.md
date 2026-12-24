@@ -99,6 +99,9 @@ tag vX.Y.Z ─────────► release.yml tag checks → same digest
 - Releases work on trust ([ADR 0001](docs/adr/0001-prod-release-by-developers.md)): any developer with push access
   merges their own pull request (deploys dev) and pushes a `vX.Y.Z` tag on a `main` commit (deploys prod). The
   `prod` environment has no required reviewers and accepts only `v*.*.*` tags. Agents never push release tags.
+- Confirmation ([ADR 0003](docs/adr/0003-deploy-confirmation.md)): every `make deploy` (dev and prod) asks a person at a terminal to type the
+  environment name; without a terminal it runs only with `CI=true` (GitHub Actions). Future destructive or prod-affecting targets (IaC apply
+  and destroy, image promotion to prod) confirm the same way. It is an accident guard, not an approval step.
 - Deploy: upload Compose files, a non-secret `.env` (digests, domain) and `0600` secret files → `docker compose pull`
   → `up -d --wait` → smoke test. A `migrate` step before `up` is **planned**: it is added to `infra/deploy/deploy.sh`
   with the first service that has a database.

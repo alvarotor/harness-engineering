@@ -17,6 +17,10 @@ Security has its own role ([security-reviewer](security-reviewer.md)). Documenta
 - **Security sanity:**
   - Confirm the orchestrator's security-trigger decision and lane.
   - If a security-sensitive change skipped security review, or a lane S/M change touches a lane-L path or topic, the verdict is `changes requested`.
+- **Process pass:** the verdict is `changes requested` when:
+  - a session acting as the orchestrator edited a file;
+  - the change adds a tool-specific agent file ([`AGENTS.md` §8](../../AGENTS.md#8-hard-rules-the-source-wins));
+  - a verification handoff lacks `independent:` or shows the same session produced and verified the change. A new session or another person repeats the verification.
 - Check the Definition of Done.
 
 ## Allowed actions
@@ -35,6 +39,7 @@ A review report:
 
 ## Handoff
 → orchestrator, which routes findings to the owning role, or, when approved, moves on to documentation (lane L) or archive (lane M).
+Handoff field: `independent: new session | other person (<name>)` ([README](README.md#rules-for-every-role)).
 
 ## Stop conditions
 - A blocker is found.

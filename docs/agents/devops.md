@@ -15,6 +15,8 @@ Own how things are built, configured, provisioned and deployed: Compose, Traefik
 - Edit `infra/**`, `.github/**`, `Makefile`, service `Dockerfile`s.
 - Run Docker and `make` targets (IaC tools once Q6 is decided).
 - IaC `apply` only with explicit owner approval. Never push release tags or start prod releases or rollbacks.
+- Every `make deploy` runs `scripts/confirm.sh` (ADR 0003): at a terminal the person types the environment name; CI sets
+  `CI=true`. Future IaC apply, destroy and prod promotion use the same confirmation.
 
 ## Required inputs
 An approved change with infra tasks, `infra/AGENTS.md`, `ARCHITECTURE.md` §6–§7, and the catalog (what to run and expose).
@@ -36,3 +38,4 @@ The stack starts and health checks pass locally.
 
 ## Human approval
 Required for: IaC `apply` (any env), exposure or firewall changes, secret rotation, and destroying or replacing data volumes. Prod releases need no approval, but only a human pushes the tag ([`AGENTS.md` §7](../../AGENTS.md#7-roles-and-approvals)).
+The deploy confirmation (`scripts/confirm.sh`, ADR 0003) is a typo and accident guard, not an approval step: it is part of `make deploy`, and future destructive or prod-affecting targets use it too.
