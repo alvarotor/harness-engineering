@@ -1,5 +1,5 @@
 # Tag vX.Y.Z on a commit of main: deploy the images already built for that commit to prod.
-# No approval step (docs/adr/0001-prod-release-by-developers.md): a human with push access pushes the tag, never an agent.
+# No approval step (ARCHITECTURE.md §6): a human with push access pushes the tag, never an agent.
 # prod is a GitHub Environment limited to v*.*.* tags, with no required reviewers.
 # Rollback: re-run this workflow for the previous tag (its images are kept in GHCR by commit SHA).
 name: release

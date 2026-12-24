@@ -28,6 +28,6 @@ Rules:
 - **Config:** `env/<env>/` holds **non-secret** values only. Secrets come from GitHub Environments at deploy time.
   Committing a secret is a stop-the-line incident: rotate it, then purge it from history.
 - **Delivery**: merge to `main` deploys dev; tag `vX.Y.Z` on a `main` commit deploys the same digests to prod, with no
-  approval step. A human with push access pushes the tag; agents never do ([ADR 0001](../docs/adr/0001-prod-release-by-developers.md)).
+  approval step. A human with push access pushes the tag; agents never do ([`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)).
 - **No new infrastructure components** (broker, gateway, cache, cluster, managed DB, IaC) without an accepted decision.
 - **Owner approval is required** for: exposure or firewall changes, data volume changes.

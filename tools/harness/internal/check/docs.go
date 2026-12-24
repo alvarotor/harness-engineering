@@ -19,7 +19,7 @@ var requiredFiles = []string{
 
 const bootstrapPath = "scripts/bootstrap.sh"
 
-// Roles is the fixed role set (spec agent-roles). Adding one is a decision change.
+// Roles is the fixed role set (`docs/agents/README.md`). Adding one is a decision change.
 var Roles = []string{"orchestrator", "architect", "planner", "implementer", "test-engineer", "security-reviewer", "reviewer", "documentation", "devops"}
 
 var roleSections = []string{

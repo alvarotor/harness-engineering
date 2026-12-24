@@ -12,11 +12,13 @@ context: |
   lane L changes use every artifact. Lane S needs no change.
   Product: not chosen yet (Q1); deferred choices (open questions in the registry) are asked at their trigger, never assumed.
   Stage: way of working + first basic architecture; no product features until the owner asks.
+  **Template only:** the template records a decision change in the rule text, not an ADR or registry entry; template changes set `skip_specs: true` (CONTRIBUTING.md "Template only: Changing the template").
 
 rules:
   proposal:
     - List every affected decision ID (D-*, P-*) under "Impact"; write "none" if none.
     - If the change contradicts an accepted decision, add a "Decision change" section that names the superseding ADR to be written. The owner must approve it explicitly.
+    - "**Template only:** in the template, the Decision change section names the rule text to edit, not an ADR (CONTRIBUTING.md \"Template only: Changing the template\")."
     - A new backend service must state its business domain, owned entities/data, and why it is not part of an existing domain.
     - A non-Go backend must justify the core dependency that requires it (docs/standards/engineering.md, Go section).
     - A change that reaches an open question's needed_by trigger (in the registry) must record the owner's answer as a decision first (docs/standards/new-product.md).
@@ -25,6 +27,7 @@ rules:
     - Every requirement uses SHALL/MUST and has at least one WHEN/THEN scenario.
   design:
     - Reference ADRs by number instead of restating them. New architectural choices need a new ADR plus a registry entry in the same change.
+    - "**Template only:** in the template, a new or changed choice is written into the rule text (with a one-line Why:), not an ADR or registry entry."
   tasks:
     - Each task group lands its own unit tests (coverage >= 80%) and doc updates; no trailing "write tests" group.
     - Include tasks to update docs/decisions/registry.yaml, docs/catalog/services.yaml, scoped AGENTS.md and templates when the change affects them.

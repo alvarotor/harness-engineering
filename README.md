@@ -4,6 +4,8 @@ A reusable product template: a way of working for AI agents and humans, plus a f
 Go and TypeScript product. It has no product features yet. Each product is a new repository created from
 this one.
 
+**Template only:** the template keeps no decision records or specs; see [`CONTRIBUTING.md` "Template only: Changing the template"](CONTRIBUTING.md#template-only-changing-the-template).
+
 ## What it contains
 
 - **Architecture:** Traefik as the only exposed container, gRPC between Go services, one Postgres database per

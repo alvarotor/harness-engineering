@@ -29,6 +29,8 @@ affects: standards, `ARCHITECTURE.md`, catalog, templates, harness rules (`tools
 `docs/standards/validation.md`), scoped `AGENTS.md`, `docs/agents/*`, OpenSpec specs, existing services.
 Run `make check`.
 
+**Template only:** the template keeps no records: a template change edits the rule text and writes no ADR, registry entry or changelog line ([`CONTRIBUTING.md` "Template only: Changing the template"](CONTRIBUTING.md#template-only-changing-the-template)).
+
 ## 4. Conflict reporting
 Stop the conflicting work and report:
 ```text
@@ -45,6 +47,8 @@ Only through an owner-approved OpenSpec change. Changing an accepted decision: n
 ADR and registry entry `superseded` (+ `superseded_by`, moved to `history.yaml`), everything in the old `enforced_by`
 updated, affected services migrated. Never edit the decision text of an accepted ADR. Changing a starting rule in
 `ARCHITECTURE.md` or `docs/standards/` records the new choice as a decision. Details: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+**Template only:** in the template this line replaces the last sentence of §5 above ("Changing a starting rule in …"): a template change edits the rule text directly, records no decision, and the architect validates the edit in the change ([`CONTRIBUTING.md` "Template only: Changing the template"](CONTRIBUTING.md#template-only-changing-the-template)).
 
 ## 6. Lanes
 The orchestrator classifies every request. When in doubt, take the higher lane.
@@ -65,7 +69,7 @@ Owner approval is always required for (the only list; other files link here): st
 (proposal approval), accepting or superseding decisions, installing developer tools, new infrastructure or external
 services, security-sensitive changes, infrastructure-as-code `apply`, destructive migrations, lowering a quality gate.
 Agents never push release tags or trigger prod deploys: a human pushes the `vX.Y.Z` tag, and that act is the release
-approval ([D-0001](docs/adr/0001-prod-release-by-developers.md)).
+approval ([`ARCHITECTURE.md` §6](ARCHITECTURE.md#6-delivery-and-environments)).
 
 ## 8. Hard rules (the source wins)
 | Rule | Source |
@@ -79,11 +83,12 @@ approval ([D-0001](docs/adr/0001-prod-release-by-developers.md)).
 | Unit tests for all code, coverage ≥ 80 %, e2e for user flows when possible | [testing.md](docs/standards/testing.md) |
 | Every command runs through `make`; CI calls `make` targets; prod only from a tag `vX.Y.Z` on `main`, pushed by a human (never an agent) | [ARCHITECTURE §6](ARCHITECTURE.md#6-delivery-and-environments) |
 | No new infrastructure (broker, gateway, cache, Kubernetes…) before its trigger: start simple and reversible | [ARCHITECTURE §13](ARCHITECTURE.md#13-deferred-components-and-trigger-conditions) |
-| No tool-specific agent configuration committed; review checks it | [ADR 0002](docs/adr/0002-agent-free-repository.md) |
-| `make deploy` and future destructive targets confirm before they run | [ADR 0003](docs/adr/0003-deploy-confirmation.md) |
+| No tool-specific agent configuration committed; review checks it | [agent-tooling.md](docs/standards/agent-tooling.md) |
+| `make deploy` and future destructive targets confirm before they run | [ARCHITECTURE §6](ARCHITECTURE.md#6-delivery-and-environments) |
 
 ## 9. Commands
 `make help` · `make check` (run before every handoff) · `make harness-test` · `make spec-validate` · `make doctor`.
 Run `make doctor` only when the owner explicitly asks to check developer-tool availability. It is diagnostic-only.
 For missing tools, give the install guidance and wait for explicit owner approval before any installer; if it needs
-`sudo`, give the owner the command. Never install a user-space copy named `make`.
+`sudo`, give the owner the command. The approval names the tool; running the diagnostic approves nothing.
+Never install a user-space copy named `make`.

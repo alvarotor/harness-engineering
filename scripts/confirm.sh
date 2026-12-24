@@ -1,7 +1,7 @@
 #!/bin/sh
-# Confirmation for deploys and destructive make targets (ADR 0003). Usage: confirm.sh <expected>
+# Confirmation for deploys and destructive make targets (`ARCHITECTURE.md` §6). Usage: confirm.sh <expected>
 # At a terminal: the person types <expected>. Without one: runs only when CI=true (set by GitHub Actions).
-# Limit: anything can set CI=true. This guards against typos and accidents; it is not a security control.
+# Limit: anything can set CI=true, or run this under a pseudo-terminal and type the name. This guards against typos and accidents; it is not a security control.
 set -eu
 expected=${1:?usage: confirm.sh <expected>}
 if [ -t 0 ]; then

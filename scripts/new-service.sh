@@ -18,7 +18,7 @@ fi
 name=$1
 root=${2:-$repo}
 
-# Same rule as the spec: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ (letters, digits, single hyphens between segments).
+# Same rule as `docs/standards/engineering.md`: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ (letters, digits, single hyphens between segments).
 LC_ALL=C
 export LC_ALL
 kebab="name '$name' must be kebab-case: a letter first, then a-z, 0-9, with single '-' between segments"

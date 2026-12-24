@@ -96,12 +96,22 @@ tag vX.Y.Z ─────────► release.yml tag checks → same digest
 
 - Branches: short-lived `change/<name>` branches into `main`, one OpenSpec change per branch (lane S may use
   `fix/<name>`). `main` is always deployable. GitHub Actions are pinned by commit SHA with least-privilege `permissions:`.
-- Releases work on trust ([ADR 0001](docs/adr/0001-prod-release-by-developers.md)): any developer with push access
-  merges their own pull request (deploys dev) and pushes a `vX.Y.Z` tag on a `main` commit (deploys prod). The
-  `prod` environment has no required reviewers and accepts only `v*.*.*` tags. Agents never push release tags.
-- Confirmation ([ADR 0003](docs/adr/0003-deploy-confirmation.md)): every `make deploy` (dev and prod) asks a person at a terminal to type the
-  environment name; without a terminal it runs only with `CI=true` (GitHub Actions). Future destructive or prod-affecting targets (IaC apply
-  and destroy, image promotion to prod) confirm the same way. It is an accident guard, not an approval step.
+- Releases work on trust: any developer with push access merges their own pull request (deploys dev) and pushes a
+  `vX.Y.Z` tag on a `main` commit (deploys prod). There is no approval step: the `prod` environment has no required
+  reviewers and accepts only `v*.*.*` tags. Approval, if any, is between people; nothing in the repository enforces it.
+  Agents never push release tags. The accepted risks are in
+  [`docs/standards/security.md`](docs/standards/security.md#known-accepted-risks-template-defaults). Why: no single person blocks a release.
+- Confirmation: every `make deploy` (dev and prod) asks a person at a terminal to type the environment name; without a
+  terminal it runs only with `CI=true` (GitHub Actions).
+  Future destructive or prod-affecting targets (IaC apply and destroy, image promotion to prod) confirm the same way,
+  with an expected word that names the action and environment.
+  Not an approval step: no one signs off and no reviewer is added to `prod`; the release rule
+  above is unchanged. Known limit: anything can set `CI=true`, or run the deploy under a pseudo-terminal and type the
+  name (a person, a script or an agent), so it is an accident guard, not a security control (accepted risk in
+  [`docs/standards/security.md`](docs/standards/security.md#known-accepted-risks-template-defaults)). Revisit when: a deploy goes to the wrong
+  environment because a script set `CI=true`, or the team needs a control that does not depend on an environment
+  variable (for example a second person's approval); or the first infrastructure or promote target is added (Q6): its
+  author follows this rule and records any different pattern as a decision.
 - Deploy: upload Compose files, a non-secret `.env` (digests, domain) and `0600` secret files → `docker compose pull`
   → `up -d --wait` → smoke test. A `migrate` step before `up` is **planned**: it is added to `infra/deploy/deploy.sh`
   with the first service that has a database.
@@ -144,8 +154,9 @@ tag vX.Y.Z ─────────► release.yml tag checks → same digest
 | Ops port | `8081`, never routed by Traefik: `GET /livez` (process alive), `GET /readyz` (dependencies OK) |
 | Routing | Compose labels on the service. `traefik.enable=true` only for public services. Labels never reference 8081 |
 | Config | env vars only. Validated at startup; fail fast with a clear message |
-| Secrets | env vars injected at runtime; `<NAME>_FILE` variant supported |
+| Secrets | env vars injected at runtime; `<NAME>_FILE` variant supported. Secret values MUST NOT be passed on the command line |
 | Shutdown | SIGTERM: stop readiness → drain → exit within 20 s |
+| HTTP timeouts | set on every server: read-header 10 s, read 15 s, write 15 s, idle 60 s; tests assert them |
 | State | stateless; volumes only for data stores |
 | Image | multi-stage, pinned base digest, non-root UID 65532, `HEALTHCHECK` on the ops port, no shell in Go images |
 | Resources | CPU and memory limits in the Compose fragment (`deploy.resources`); they become Kubernetes requests/limits |
@@ -173,7 +184,7 @@ tag vX.Y.Z ─────────► release.yml tag checks → same digest
 | Traefik via labels + socket proxy | routing next to the service; maps to Kubernetes IngressRoute | Docker API access (mitigated by a read-only proxy) |
 | Product choices deferred | no rework when the product is chosen | the first product sessions must answer the open questions in the registry |
 | Build every image on each merge | simple, always a full release set | slower CI as deployables grow |
-| Prod releases on trust (ADR 0001) | no single person blocks a release | anyone with write access can deploy prod (accepted risks in `security.md`) |
+| Prod releases on trust | no single person blocks a release | anyone with write access can deploy prod (accepted risks in `security.md`) |
 
 ## 12. Kubernetes migration path
 

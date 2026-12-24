@@ -1,4 +1,4 @@
-// Package deploy tests scripts/confirm.sh (ADR 0003). Terminal cases run under util-linux script, which gives the child a
+// Package deploy tests scripts/confirm.sh (`ARCHITECTURE.md` §6). Terminal cases run under util-linux script, which gives the child a
 // pseudo-terminal; they skip when script is missing. The child environment is built explicitly, so CI is unset unless a case sets it.
 package deploy
 

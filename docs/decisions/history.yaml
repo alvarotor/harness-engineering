@@ -1,4 +1,5 @@
 # Decision history: superseded entries, resolved questions and the corrections log.
+# **Template only:** the template keeps no history.
 # Not read at session start. Read it only when changing a decision, to avoid reintroducing old choices.
 # Validated together with registry.yaml (R-REG-001..006).
 
@@ -6,40 +7,9 @@ version: 1
 
 decisions: []
 
-preferences:
-  - id: P-0001
-    statement: "Solo-by-default repository protection: no CODEOWNERS file; ruleset on main requires a pull request and the required status check, with no bypass (admins included); the owner is the required reviewer of the GitHub environment prod."
-    source: user
-    rationale: "One-person project today. The ruleset and the prod reviewer give the protection that CODEOWNERS would give with several maintainers. Prod approval stays owner-only until Q9 is answered at its trigger."
-    planned_enforced_by: [docs/standards/new-product.md, .github/workflows/release.yml]
-    status: superseded
-    superseded_by: P-0002
+preferences: []
 
-resolved_questions:
-  - id: Q9
-    question: "Who may approve prod deploys? Options: (a) owner only (current rule, ARCHITECTURE §6); (c) any maintainer, once a second person has push access. Owner's direction: (c) at the trigger."
-    resolution: "Answered by the owner on 2026-12-17 with a new option: no approval step. Any developer with push access may push a vX.Y.Z tag on a main commit, which deploys prod; the prod environment has no required reviewers; agents never push release tags (D-0001, ADR 0001)."
+resolved_questions: []
 
 # Corrections log: what changed and why, so future sessions don't reintroduce old choices.
-changelog:
-  - date: 2026-12-16
-    changes:
-      - "Q9 added to open_questions: who may approve prod deploys (owner only now; owner's direction: option c once a second person has push access)."
-      - "P-0001 added: solo-by-default protection (no CODEOWNERS; main ruleset with PR and required check, no bypass; owner as prod reviewer). No decision entry: the prod rule is unchanged."
-  - date: 2026-12-17
-    changes:
-      - "D-0001 added (ADR 0001): prod releases by any developer with push access, on trust; no required reviewer on prod; agents never push release tags. Changes the ARCHITECTURE §6 starting rule 'tag + owner approval'."
-      - "P-0001 superseded by P-0002: the owner is no longer the prod reviewer; no CODEOWNERS and the main ruleset stay; human review optional."
-      - "Q9 resolved (new option: any developer with push access, no approval step) and moved to resolved_questions."
-  - date: 2026-12-24
-    changes:
-      - "P-0003 added: agent-free repository (works with any AI agent and without one; roles only in docs/agents/; no tool-specific agent configuration committed; per-role tool permissions and automatic delegation not kept)."
-      - "D-0002 added as proposed (ADR 0002): replaces the starting rule 'thin adapters per tool' (agent-tooling.md) and adapter rule R-AGENT-002; accepted when the owner approves the agent-tool-neutral OpenSpec change. Adapters in .opencode/ are still enforced by R-AGENT-002 until that change lands."
-      - "D-0002 draft amended (ADR 0002, still proposed): R-AGENT-002 dropped with no replacement; no .gitignore entries for tool files (removed from D-0002 and P-0003 planned_enforced_by); verification roles run in a new session or by another person, handoff states which; tool 'ask' guards replaced by ADR 0003."
-      - "D-0003 added as proposed (ADR 0003): every deploy (dev and prod) confirms. At a terminal, the person types the environment name; without a terminal the deploy runs only with CI=true, otherwise it is refused. Known limit: CI=true can be set by anyone (accident guard, not a security control). Not an approval step under D-0001; no reviewer added to prod. Accepted when the owner approves the agent-tool-neutral OpenSpec change."
-      - "Owner approved the agent-tool-neutral OpenSpec change on 2026-12-24 (proposal, design, delta specs, ADR 0002 and ADR 0003 drafts). D-0002 and D-0003 accepted (ADR 0002 and ADR 0003 status accepted). D-0002 and P-0003 have enforced_by empty: review only, no mechanical enforcement remains. D-0003 stays in planned_enforced_by until task 9.1 of the change."
-      - "Interpretation note, no accepted text changed: 'reviewer agent' in ADR 0001 and P-0002 means the reviewer role, performed by an agent or a person (the independence rule of ADR 0002 applies)."
-      - "Owner approved the security report of agent-tool-neutral and its two accepted risks (security.md accepted-risk rows: per-role permissions not enforced, ADR 0002; deploy confirmation, ADR 0003). F2 wording added to the deploy row: a process that runs the deploy under a pseudo-terminal and types the name also passes the check. F1 (make -i ignores the failed confirmation) is fixed in the Makefile, not accepted."
-      - "Owner confirmed the post-approval wording edit in ADR 0002 lines 23 and 53 ('.gitignore entry' → 'ignore-file entry'; meaning unchanged)."
-      - "Clarification, no accepted text changed: ADR 0003 line 12 says the removed devops guards also asked before 'make' shell commands. The removed .opencode/agents/devops.md asked only before 'tofu apply*', 'tofu destroy*' and '*promote*'; no guard covered 'make' commands. The decision of ADR 0003 is unaffected."
-      - "D-0003 enforcement landed (agent-tool-neutral task 9.1): planned_enforced_by moved to enforced_by [scripts/confirm.sh, Makefile]; ADR 0003 'Enforced by' updated (tests in tools/harness/internal/deploy/confirm_test.go). Decision text unchanged."
+changelog: []

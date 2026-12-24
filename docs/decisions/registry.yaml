@@ -7,46 +7,16 @@
 # - planned_enforced_by: enforcement that arrives with later changes (not validated)
 # - a decision with `scope` (services/* or apps/*) and `default_language` overrides the built-in language default
 #   (go for services, typescript for apps) and may list `exceptions` (path, language, reason) (R-CAT-002).
-# The template's starting rules live in ARCHITECTURE.md, docs/standards/ and AGENTS.md. Its few entries (D-0001 and
-# P-0002) are inherited by each product repository, whose own entries continue the numbering.
+# **Template only:** the template keeps no entries; its starting rules live in ARCHITECTURE.md, docs/standards and AGENTS.md.
+# A product repository records its own entries, numbered from D-0001 and P-0001; it inherits open questions Q1–Q8,
+# so new questions continue at Q9.
 # Change accepted entries only through an OpenSpec change (see CONTRIBUTING.md).
 
 version: 1
 
-decisions:
-  - id: D-0001
-    title: Prod releases by any developer with push access, on trust (no approval step)
-    status: accepted
-    source: user
-    adr: docs/adr/0001-prod-release-by-developers.md
-    enforced_by: [ARCHITECTURE.md, AGENTS.md, infra/README.md, .github/workflows/release.yml]
-  - id: D-0002
-    title: "Agent-free repository: roles as docs, no tool-specific agent configuration committed"
-    status: accepted
-    source: user
-    adr: docs/adr/0002-agent-free-repository.md
-    enforced_by: []
-    planned_enforced_by: []
-  - id: D-0003
-    title: "Confirmation before every deploy: typed environment name at a terminal, CI only without one (not an approval step)"
-    status: accepted
-    source: user
-    adr: docs/adr/0003-deploy-confirmation.md
-    enforced_by: [scripts/confirm.sh, Makefile]
-    planned_enforced_by: []
+decisions: []
 
-preferences:
-  - id: P-0002
-    statement: "Repository protection without CODEOWNERS: ruleset on main requires a pull request, 0 approvals and the required status checks check and security, with no bypass (admins included). Human review is optional; the reviewer agent is the code-quality gate before merge in lanes M and L, not a deploy gate."
-    source: user
-    rationale: "Developers work on trust (D-0001). The ruleset keeps every change on main behind the checks; review between people stays possible but is not enforced."
-    enforced_by: [docs/standards/new-product.md, infra/README.md]
-  - id: P-0003
-    statement: "Agent-free repository: it works with any AI coding agent and for humans with no agent. Nobody is forced to use a specific agent tool. Roles live only in docs/agents/ (tool-neutral). No tool-specific agent configuration is committed (.opencode/, opencode.json, .claude/, CLAUDE.md, .github/agents/ and the like); each person configures their own tool personally. Per-role tool permissions and automatic subagent delegation are not kept. The gates stay: make check, CI, the main ruleset (P-0002), the reviewer role and the owner gates."
-    source: user
-    rationale: "Owner's choice on 2026-12-24: a process tied to one tool excludes people and other tools. Simpler is acceptable; the accepted losses are per-role tool permissions and automatic delegation (ADR 0002)."
-    enforced_by: []
-    planned_enforced_by: []
+preferences: []
 
 assumptions: []
 

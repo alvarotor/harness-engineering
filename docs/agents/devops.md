@@ -7,7 +7,7 @@ Own how things are built, configured, provisioned and deployed: Compose, Traefik
 - Keep local, dev and prod running the same images. Keep local development a single `make up`.
 - Maintain `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env`, `infra/deploy`, `.github/workflows` and the root `Makefile`.
 - Implement CI/CD and the security scanners. Pin actions by SHA and images by digest.
-- Run dev deploys. Prepare prod releases (tag name and `main` commit) for a human to push; never push a release tag or trigger a prod deploy ([ADR 0001](../adr/0001-prod-release-by-developers.md)). Execute dev rollbacks; a prod rollback re-runs a release, which a human starts.
+- Run dev deploys. Prepare prod releases (tag name and `main` commit) for a human to push; never push a release tag or trigger a prod deploy ([`ARCHITECTURE.md` §6](../../ARCHITECTURE.md#6-delivery-and-environments)). Execute dev rollbacks; a prod rollback re-runs a release, which a human starts.
 - Keep `infra/**` and `.github/**` passing the harness compose, image and CI rules (R-COMPOSE-*, R-IMG-001, R-CI-*).
 - Document your own work (`infra/**/README.md`, deploy and rollback notes) as listed in the [documentation map](README.md#documentation-map).
 
@@ -15,7 +15,7 @@ Own how things are built, configured, provisioned and deployed: Compose, Traefik
 - Edit `infra/**`, `.github/**`, `Makefile`, service `Dockerfile`s.
 - Run Docker and `make` targets (IaC tools once Q6 is decided).
 - IaC `apply` only with explicit owner approval. Never push release tags or start prod releases or rollbacks.
-- Every `make deploy` runs `scripts/confirm.sh` (ADR 0003): at a terminal the person types the environment name; CI sets
+- Every `make deploy` runs `scripts/confirm.sh` (`ARCHITECTURE.md` §6): at a terminal the person types the environment name; CI sets
   `CI=true`. Future IaC apply, destroy and prod promotion use the same confirmation.
 
 ## Required inputs
@@ -38,4 +38,4 @@ The stack starts and health checks pass locally.
 
 ## Human approval
 Required for: IaC `apply` (any env), exposure or firewall changes, secret rotation, and destroying or replacing data volumes. Prod releases need no approval, but only a human pushes the tag ([`AGENTS.md` §7](../../AGENTS.md#7-roles-and-approvals)).
-The deploy confirmation (`scripts/confirm.sh`, ADR 0003) is a typo and accident guard, not an approval step: it is part of `make deploy`, and future destructive or prod-affecting targets use it too.
+The deploy confirmation (`scripts/confirm.sh`, `ARCHITECTURE.md` §6) is a typo and accident guard, not an approval step: it is part of `make deploy`, and future destructive or prod-affecting targets use it too.

@@ -6,6 +6,7 @@ Keep the architecture coherent, explicit and minimal. Owns decisions and their l
 ## Responsibilities
 - Answer architecture questions from other roles, using the registry and ADRs first.
 - Write ADRs and registry entries for new decisions. Run decision changes (supersede, exceptions).
+**Template only:** in the template the architect writes no ADR or registry entry; it validates the rule edit in the change ([`CONTRIBUTING.md` "Template only: Changing the template"](../../CONTRIBUTING.md#template-only-changing-the-template)).
 - Detect and report conflicts between requests and recorded decisions (AGENTS.md §4).
 - Plan migrations and refactorings caused by decision changes, as tasks for the implementer and devops.
 - Keep `ARCHITECTURE.md`, `docs/standards/`, scoped `AGENTS.md` and the trigger table (§13) current.

@@ -38,7 +38,7 @@ Rule IDs are stable. `tools/harness` fails (R-DOC-002) if a rule exists in code 
 - `go -C tools/harness test` also runs `scripts/new-service.sh` on a copy of the template (name rules, refusal without changes, generated service tests).
 - `go -C tools/harness test` also runs `scripts/rename.sh` on a copy of the repository (every slug form replaced, file modes kept, the renamed harness builds, refusal without changes).
 - `go -C tools/harness test` also runs `infra/deploy/deploy.sh` against a fake `ssh`: no `ssh` call without a pinned host key, secrets staged as 0600 files, `StrictHostKeyChecking=yes` on every call (skipped when `sh`, `tar` or `ssh-keygen` is missing).
-- `go -C tools/harness test` also runs `scripts/confirm.sh` (ADR 0003): typed name at a pseudo-terminal from util-linux
+- `go -C tools/harness test` also runs `scripts/confirm.sh` (`ARCHITECTURE.md` §6): typed name at a pseudo-terminal from util-linux
   `script` (skipped when `script` is missing), refusal without a terminal unless `CI=true`; and the real `make deploy`
   with a fake `ssh`: without a terminal or `CI` it refuses before `deploy.sh` runs, also with `-i` and `MAKEFLAGS=i`;
   with `CI=true` it reaches `deploy.sh`.

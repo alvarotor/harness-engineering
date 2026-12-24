@@ -7,6 +7,7 @@ A change is done only when **every applicable item** holds and was **verified by
 - [ ] `make check` passes locally.
 - [ ] No conflict with registry decisions, or the conflict was resolved through a decision change.
 - [ ] New or changed preferences and decisions are persisted (registry, ADR, standards, AGENTS.md, templates, harness).
+**Template only:** no ADR or registry entry in the template; the rule text is edited ([`CONTRIBUTING.md` "Template only: Changing the template"](../../CONTRIBUTING.md#template-only-changing-the-template)).
 - [ ] Docs required by the [documentation map](../agents/README.md#documentation-map) are updated by you, in the same change, and listed in your handoff.
 - [ ] No secrets, credentials or real `.env` values are committed.
 
@@ -35,3 +36,4 @@ A change is done only when **every applicable item** holds and was **verified by
 - [ ] Reviewer report (code and design), with findings resolved or accepted by the owner.
 - [ ] Documentation check: every changed area has its required docs (lane L: documentation report; lane M: part of the reviewer report).
 - [ ] Lane M or L: the OpenSpec change is archived by the planner after review passes.
+**Template only:** the template deletes its change folder after the archive, in the same pull request ([`CONTRIBUTING.md` "Template only: Changing the template"](../../CONTRIBUTING.md#template-only-changing-the-template)).
