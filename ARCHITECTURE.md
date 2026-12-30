@@ -130,7 +130,9 @@ tag vX.Y.Z ─────────► release.yml tag checks → same digest
   - Only Traefik publishes ports (80/443).
   - Traefik reaches Docker through a **read-only socket proxy** on an isolated network; the socket is never mounted into Traefik.
   - `exposedByDefault=false`. Data stores and ops ports are never routed.
-  - Hosts come from env: `${DOMAIN}` and its subdomains (decided per product). Locally: `*.localhost`.
+  - Hosts come from env `${DOMAIN}`: frontend at `${DOMAIN}`, backend API at `api.${DOMAIN}`, dev tools at
+    `<tool>.${DOMAIN}`. Locally: `localhost`, `api.localhost`, `mail.localhost` (`*.localhost` resolves to the
+    machine itself, RFC 6761; no DNS setup).
   - The Traefik dashboard and API are disabled on dev and prod hosts.
 - **Containers:** non-root, `cap_drop: ALL`, `no-new-privileges`, read-only root filesystem where possible,
   base images pinned by digest.

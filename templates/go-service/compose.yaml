@@ -17,3 +17,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     labels:
       traefik.enable: "false"   # set true + router rule only when the service is public (security review)
+      # Public only after security review: set enable "true" and uncomment.
+      # traefik.http.routers.__NAME__.rule: 'Host(`api.${DOMAIN}`)'
+      # traefik.http.routers.__NAME__.entrypoints: web
+      # traefik.http.services.__NAME__.loadbalancer.server.port: "8080"
