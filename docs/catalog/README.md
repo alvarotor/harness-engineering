@@ -1,7 +1,7 @@
 # Service catalog
 
 [`services.yaml`](services.yaml) is the single source for what deployables exist, who owns them, which
-data they hold, and what they depend on. `tools/harness` validates it (R-CAT-*).
+data they hold, and what they depend on. `tools/harness` validates it (catalog-*).
 
 - Add the entry **in the OpenSpec change that approves the service**, as `status: planned`.
 - Switch it to `active` in the change that lands the code.

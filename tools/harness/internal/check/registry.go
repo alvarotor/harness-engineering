@@ -79,11 +79,11 @@ const regFix = "edit " + registryPath + " (see the header comment for the schema
 
 func checkRegistrySchema(r *Repo) []Violation {
 	if r.RegistryErr != nil {
-		return []Violation{{"R-REG-001", registryPath, "cannot load registry: " + r.RegistryErr.Error(), regFix}}
+		return []Violation{{"registry-schema", registryPath, "cannot load registry: " + r.RegistryErr.Error(), regFix}}
 	}
 	var out []Violation
 	bad := func(id, problem string) {
-		out = append(out, Violation{"R-REG-001", registryPath, fmt.Sprintf("%s: %s", id, problem), regFix})
+		out = append(out, Violation{"registry-schema", registryPath, fmt.Sprintf("%s: %s", id, problem), regFix})
 	}
 	seen := map[string]bool{}
 	checkID := func(id string, re *regexp.Regexp) {
@@ -146,9 +146,9 @@ func checkADRStatus(r *Repo) []Violation {
 		status, ok := adrStatus(r, d.ADR)
 		switch {
 		case !ok:
-			out = append(out, Violation{"R-REG-002", d.ADR, d.ID + " references a missing ADR", "create the ADR or fix the adr path in " + registryPath})
+			out = append(out, Violation{"registry-adr-status", d.ADR, d.ID + " references a missing ADR", "create the ADR or fix the adr path in " + registryPath})
 		case status != d.Status:
-			out = append(out, Violation{"R-REG-002", d.ADR, fmt.Sprintf("ADR status %q differs from registry status %q for %s", status, d.Status, d.ID), "make the ADR '- Status:' line and the registry agree"})
+			out = append(out, Violation{"registry-adr-status", d.ADR, fmt.Sprintf("ADR status %q differs from registry status %q for %s", status, d.Status, d.ID), "make the ADR '- Status:' line and the registry agree"})
 		}
 	}
 	return out
@@ -173,14 +173,14 @@ func checkADRIndex(r *Repo) []Violation {
 		base := filepath.Base(f)
 		rel := "docs/adr/" + base
 		if !referenced[rel] {
-			out = append(out, Violation{"R-REG-003", rel, "ADR has no registry decision", "add a decision with adr: " + rel + " to " + registryPath})
+			out = append(out, Violation{"registry-adr-indexed", rel, "ADR has no registry decision", "add a decision with adr: " + rel + " to " + registryPath})
 		}
 		status, _ := adrStatus(r, rel)
 		switch got, ok := indexed[base]; {
 		case !ok:
-			out = append(out, Violation{"R-REG-003", rel, "ADR missing from docs/adr/README.md", "add a row to the ADR index table"})
+			out = append(out, Violation{"registry-adr-indexed", rel, "ADR missing from docs/adr/README.md", "add a row to the ADR index table"})
 		case got != status:
-			out = append(out, Violation{"R-REG-003", rel, fmt.Sprintf("index status %q differs from ADR status %q", got, status), "update the status column in docs/adr/README.md"})
+			out = append(out, Violation{"registry-adr-indexed", rel, fmt.Sprintf("index status %q differs from ADR status %q", got, status), "update the status column in docs/adr/README.md"})
 		}
 	}
 	return out
@@ -194,14 +194,14 @@ func checkEnforcedBy(r *Repo) []Violation {
 	for _, d := range r.Registry.Decisions {
 		for _, p := range d.EnforcedBy {
 			if !r.exists(p) {
-				out = append(out, Violation{"R-REG-004", p, d.ID + " claims enforcement by a path that does not exist", "create it, or move it to planned_enforced_by"})
+				out = append(out, Violation{"registry-enforced-by-exists", p, d.ID + " claims enforcement by a path that does not exist", "create it, or move it to planned_enforced_by"})
 			}
 		}
 	}
 	for _, pref := range r.Registry.Preferences {
 		for _, p := range pref.EnforcedBy {
 			if !r.exists(p) {
-				out = append(out, Violation{"R-REG-004", p, pref.ID + " claims enforcement by a path that does not exist", "create it, or move the path to planned_enforced_by"})
+				out = append(out, Violation{"registry-enforced-by-exists", p, pref.ID + " claims enforcement by a path that does not exist", "create it, or move the path to planned_enforced_by"})
 			}
 		}
 	}
@@ -224,11 +224,11 @@ func checkSupersession(r *Repo) []Violation {
 	check := func(id, status, supersededBy, targetType string, targetIDs map[string]bool) {
 		switch {
 		case status == "superseded" && supersededBy == "":
-			out = append(out, Violation{"R-REG-005", registryPath, id + " is superseded but has no superseded_by", "name a replacement " + targetType})
+			out = append(out, Violation{"registry-supersession", registryPath, id + " is superseded but has no superseded_by", "name a replacement " + targetType})
 		case status == "superseded" && !targetIDs[supersededBy]:
-			out = append(out, Violation{"R-REG-005", registryPath, fmt.Sprintf("%s is superseded but superseded_by %q is not a known %s", id, supersededBy, targetType), "follow 'Changing an established decision' in CONTRIBUTING.md"})
+			out = append(out, Violation{"registry-supersession", registryPath, fmt.Sprintf("%s is superseded but superseded_by %q is not a known %s", id, supersededBy, targetType), "follow 'Changing an established decision' in CONTRIBUTING.md"})
 		case status != "superseded" && supersededBy != "":
-			out = append(out, Violation{"R-REG-005", registryPath, id + " has superseded_by but status " + status, "set status: superseded or remove superseded_by"})
+			out = append(out, Violation{"registry-supersession", registryPath, id + " has superseded_by but status " + status, "set status: superseded or remove superseded_by"})
 		}
 	}
 	for _, d := range r.Registry.Decisions {
@@ -247,7 +247,7 @@ func checkHistory(r *Repo) []Violation {
 	}
 	var out []Violation
 	bad := func(id string) {
-		out = append(out, Violation{"R-REG-006", historyPath, id + " is current but lives in the history file", "move it to " + registryPath + ", or set status: superseded/deprecated"})
+		out = append(out, Violation{"registry-history", historyPath, id + " is current but lives in the history file", "move it to " + registryPath + ", or set status: superseded/deprecated"})
 	}
 	retired := func(s string) bool { return s == "superseded" || s == "deprecated" }
 	for _, d := range r.History.Decisions {

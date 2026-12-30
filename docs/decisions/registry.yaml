@@ -1,12 +1,12 @@
 # Decision & preference registry: CURRENT project memory. Read this at session start.
 # Superseded entries, resolved questions and the changelog live in history.yaml (not read at session start;
-# the harness merges both files, R-REG-006).
+# the harness merges both files, registry-history).
 # - status: proposed | accepted | superseded | deprecated
 # - source: user (stated/approved by owner) | default (agent proposal, not contested)
-# - enforced_by: files that enforce the entry TODAY (validated by R-REG-004)
+# - enforced_by: files that enforce the entry TODAY (validated by registry-enforced-by-exists)
 # - planned_enforced_by: enforcement that arrives with later changes (not validated)
 # - a decision with `scope` (services/* or apps/*) and `default_language` overrides the built-in language default
-#   (go for services, typescript for apps) and may list `exceptions` (path, language, reason) (R-CAT-002).
+#   (go for services, typescript for apps) and may list `exceptions` (path, language, reason) (catalog-language).
 # **Template only:** the template keeps no entries; its starting rules live in ARCHITECTURE.md, docs/standards and AGENTS.md.
 # A product repository records its own entries, numbered from D-0001 and P-0001; it inherits open questions Q1–Q8,
 # so new questions continue at Q9.

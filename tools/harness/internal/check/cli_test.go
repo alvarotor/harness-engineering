@@ -33,7 +33,7 @@ func TestMain_ViolationsExplainFix(t *testing.T) {
 	if code := Main([]string{"check", "-root", root}, &out, &errOut); code != 1 {
 		t.Fatalf("exit = %d, want 1", code)
 	}
-	for _, want := range []string{"R-STRUCT-001  CONTRIBUTING.md:", "fix: ", "1 violations", "docs/standards/validation.md"} {
+	for _, want := range []string{"required-files  CONTRIBUTING.md:", "fix: ", "1 violations", "docs/standards/validation.md"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output missing %q:\n%s", want, out.String())
 		}

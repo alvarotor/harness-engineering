@@ -31,7 +31,7 @@ A documentation report: a table of `required doc | status (ok/missing/wrong) | r
 the fixes made, and items escalated.
 
 ## Validation
-Every changed area in the diff maps to at least one doc row. `make check` passes after fixes (R-DOC-*, R-REG-003, R-CAT-*).
+Every changed area in the diff maps to at least one doc row. `make check` passes after fixes (doc-*, registry-adr-indexed, catalog-*).
 
 ## Handoff
 → orchestrator, with the report. Gaps that need a decision or an instruction change → architect, through the orchestrator.

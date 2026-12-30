@@ -116,7 +116,7 @@ The template keeps no decision records, no specs and no archived changes. A chan
    change has no spec deltas; without `skip_specs`, `openspec validate --strict` fails ("must have at least one delta").
    The proposal's **Decision change** section names the rule text to edit (not an ADR).
 2. Edit the starting rule files directly: `ARCHITECTURE.md`, `docs/standards/`, `AGENTS.md`, `docs/agents/`, and the
-   harness rules together with `docs/standards/validation.md` (R-DOC-002).
+   harness rules together with `docs/standards/validation.md` (doc-rules-table).
 3. Write no ADR, registry entry, changelog line or spec delta. `skip_specs: true` (step 1) keeps
    `openspec validate --strict` passing with no deltas.
 4. Each new or changed rule carries a one-line "Why:" and, where a trigger to reconsider it exists, a one-line

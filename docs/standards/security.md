@@ -12,9 +12,9 @@ Baseline: **OWASP ASVS Level 1**. This file maps the applicable areas to how the
 | V7 Logging | No secrets, tokens, cookies or personal data in logs; JSON with correlation IDs | code review + log tests | planned |
 | V8 Data protection | Personal-data inventory per deployable in the catalog; minimum PII in tokens | `docs/catalog/services.yaml` | active |
 | V9 Communications | HTTPS only on public hosts, HSTS; internal traffic on private Docker networks | Traefik config | planned |
-| V10 Malicious code / dependencies | Lockfiles; gitleaks, `govulncheck` and Trivy in CI; images and actions pinned by digest/SHA | CI + `tools/harness` (R-COMPOSE-004, R-IMG-001, R-CI-001) | active |
+| V10 Malicious code / dependencies | Lockfiles; gitleaks, `govulncheck` and Trivy in CI; images and actions pinned by digest/SHA | CI + `tools/harness` (compose-image-digest, dockerfile-hardening, ci-action-sha) | active |
 | V12/V13 API | CORS allowlist per env (frontend origins only); no wildcard origins with credentials | service config tests | planned |
-| V14 Configuration | Secrets only from GitHub Environments, as files with mode 0600; SSH host keys pinned; non-root, `cap_drop: ALL`, `no-new-privileges`, read-only rootfs | CI + `tools/harness` (R-COMPOSE-*, R-IMG-001, R-CI-*) | active |
+| V14 Configuration | Secrets only from GitHub Environments, as files with mode 0600; SSH host keys pinned; non-root, `cap_drop: ALL`, `no-new-privileges`, read-only rootfs | CI + `tools/harness` (compose-*, dockerfile-hardening, ci-*) | active |
 
 ## Known accepted risks (template defaults)
 Accepted for the template. A product's owner reviews and confirms them when starting the product
@@ -23,7 +23,7 @@ Accepted for the template. A product's owner reviews and confirms them when star
 | Risk | Mitigation / trigger |
 |---|---|
 | No database backups | Mandatory before real user data in prod (decided with Q6) |
-| Traefik has Docker API access (through a proxy) | Proxy allow-lists only the `GET` paths Traefik needs (ping, version, events, container list/inspect, networks); `archive`, `export`, `logs`, `attach` and all writes are denied; isolated network, non-root; R-COMPOSE-006 fails on a change to the allow-list, the proxy's networks or image version, or any proxy setting outside the reviewed set, and on another service joining the proxy's network (checks: `docs/standards/validation.md`). Container inspect still shows config and env names, so secrets are passed as files (`<NAME>_FILE`), never in env values or labels |
+| Traefik has Docker API access (through a proxy) | Proxy allow-lists only the `GET` paths Traefik needs (ping, version, events, container list/inspect, networks); `archive`, `export`, `logs`, `attach` and all writes are denied; isolated network, non-root; compose-socket-proxy fails on a change to the allow-list, the proxy's networks or image version, or any proxy setting outside the reviewed set, and on another service joining the proxy's network (checks: `docs/standards/validation.md`). Container inspect still shows config and env names, so secrets are passed as files (`<NAME>_FILE`), never in env values or labels |
 | Deploy user is in the `docker` group (root-equivalent on the host) | One dedicated host per environment, with a different host and a different `DEPLOY_SSH_KEY` for `dev` and `prod` (not technically enforced: a shared host or key makes the `dev` key, used on every merge to `main`, root on prod); SSH only with the deploy key, its `authorized_keys` line prefixed with `restrict`, and a pinned host key. Revisit with hosting (Q6) |
 | CI installs OpenSpec with `npm install -g` without a lockfile | Exact version pinned; CI-only. Revisit when the repo has a Node lockfile |
 | Committed dev-only Postgres password in `infra/env/local/` | Local only; deploy never reads `infra/env/local` |

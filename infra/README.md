@@ -38,7 +38,7 @@ Rules that the harness checks and the design depends on:
 
 - Only `traefik` publishes ports: `80` locally, `80` and `443` on a deploy.
 - Only `socket-proxy` mounts `/var/run/docker.sock`, read-only. Traefik reaches the Docker API only through it, and the
-  proxy allows only the paths in the [Docker API](#docker-api-socket-proxy) section. R-COMPOSE-006 keeps that list
+  proxy allows only the paths in the [Docker API](#docker-api-socket-proxy) section. compose-socket-proxy keeps that list
   exactly as reviewed, and keeps every other service off the `socket` network and out of Traefik's namespaces; it
   refuses `extends` and `include`, which would copy configuration the harness does not read.
 - Networks: `edge` (Traefik and deployables), `data` (internal: Postgres and backends), `socket` (internal: Traefik and the proxy).
@@ -55,7 +55,7 @@ Users (checked with `docker inspect --format '{{.Config.User}}'`):
 | mailpit (local) | `65532:65532` | Non-root, read-only root filesystem |
 
 Pinned images (bump with `docker buildx imagetools inspect <image>` and take the index digest; a new socket-proxy
-version also changes R-COMPOSE-006 and needs a security review):
+version also changes compose-socket-proxy and needs a security review):
 
 | Service | Image |
 |---|---|
@@ -223,7 +223,7 @@ the workflows cannot check them.
 12. **Outside contributors:** Settings → Actions → General → "Require approval for all external contributors": the
     owner approves the CI run of every pull request from someone without write access.
 13. **SHA-pinned actions:** Settings → Actions → General → "Require actions to be pinned to a full-length commit SHA";
-    GitHub enforces what `R-CI-001` checks.
+    GitHub enforces what `ci-action-sha` checks.
 
 ### Release
 
@@ -257,8 +257,8 @@ Why `_publish.yml` exists: a called job cannot hold more permissions than its ca
 `packages: write` would force every pull request run to hold it. So the push path has its own file, and pull requests
 never get `packages: write`. Top-level `permissions: {}` in the reusable files grants nothing; every job sets its own.
 
-Every action is pinned by commit SHA (R-CI-001). No step interpolates `${{ }}` inside `run:`; values reach the
-shell through `env:` (R-CI-002).
+Every action is pinned by commit SHA (ci-action-sha). No step interpolates `${{ }}` inside `run:`; values reach the
+shell through `env:` (ci-workflow-hardening).
 
 ### Security scans
 
@@ -303,7 +303,7 @@ Bump the digests when upstream rebuilds.
 - **Docker API read access (reduced by the allow-list):** the proxy allows only the paths in the Docker API section.
   A compromised Traefik can still read container configuration (`containers/{id}/json`) and events. Secrets are files,
   and no secret goes into an environment value or label. Logs, archive and export are denied. `make check`
-  (R-COMPOSE-006) fails if the allow-list changes or another service joins the `socket` network.
+  (compose-socket-proxy) fails if the allow-list changes or another service joins the `socket` network.
 - **Root on the deploy host (accepted):** `DEPLOY_USER` is in the `docker` group, which is root on the host. A
   leaked `DEPLOY_SSH_KEY` gives host root. Mitigated by a dedicated host per environment, a different host and key
   for `dev` and `prod` (not enforced: checklist item 3), a key that exists only in `prod`/`dev` environments and is
