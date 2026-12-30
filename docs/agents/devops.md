@@ -8,7 +8,7 @@ Own how things are built, configured, provisioned and deployed: Compose, Traefik
 - Maintain `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env`, `infra/deploy`, `.github/workflows`, `scripts/`, the root `Makefile` and the root tool configs (`.golangci.yml`, `.editorconfig`, `.gitignore`).
 - Implement CI/CD and the security scanners. Pin actions by SHA and images by digest.
 - Run dev deploys. Prepare prod releases (tag name and `main` commit) for a human to push; never push a release tag or trigger a prod deploy ([`ARCHITECTURE.md` §6](../../ARCHITECTURE.md#6-delivery-and-environments)). Execute dev rollbacks; a prod rollback re-runs a release, which a human starts.
-- Keep `infra/**` and `.github/**` passing the harness compose, image and CI rules (R-COMPOSE-*, R-IMG-001, R-CI-*).
+- Keep `infra/**` and `.github/**` passing the harness compose, image and CI rules (compose-*, dockerfile-hardening, ci-*).
 - Document your own work (`infra/**/README.md`, deploy and rollback notes) as listed in the [documentation map](README.md#documentation-map).
 
 ## Allowed actions

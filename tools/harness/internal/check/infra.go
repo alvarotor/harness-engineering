@@ -28,10 +28,10 @@ var (
 // composeFile is one parsed Compose file. Services are kept as loose maps.
 type composeFile struct {
 	path     string
-	fragment bool // deployable fragment (R-COMPOSE-005); infra/ services are hardened case by case
+	fragment bool // deployable fragment (compose-hardening); infra/ services are hardened case by case
 	services map[string]map[string]any
-	networks map[string]any // top-level network definitions (R-COMPOSE-006)
-	include  bool           // has a top-level include (R-COMPOSE-006)
+	networks map[string]any // top-level network definitions (compose-socket-proxy)
+	include  bool           // has a top-level include (compose-socket-proxy)
 	err      error
 }
 
@@ -72,12 +72,12 @@ func checkComposePorts(r *Repo) []Violation {
 	var out []Violation
 	for _, cf := range loadCompose(r) {
 		if cf.err != nil {
-			out = append(out, Violation{"R-COMPOSE-001", cf.path, "cannot parse Compose file: " + cf.err.Error(), "fix the YAML; `make compose-config` shows the error"})
+			out = append(out, Violation{"compose-ports-traefik-only", cf.path, "cannot parse Compose file: " + cf.err.Error(), "fix the YAML; `make compose-config` shows the error"})
 			continue
 		}
 		for _, name := range slices.Sorted(maps.Keys(cf.services)) {
 			if name != "traefik" && publishes(cf.services[name]) {
-				out = append(out, Violation{"R-COMPOSE-001", cf.path, fmt.Sprintf("service %q publishes host ports; only traefik may", name), "remove ports and route through Traefik"})
+				out = append(out, Violation{"compose-ports-traefik-only", cf.path, fmt.Sprintf("service %q publishes host ports; only traefik may", name), "remove ports and route through Traefik"})
 			}
 		}
 	}
@@ -108,9 +108,9 @@ func checkDockerSocket(r *Repo) []Violation {
 			}
 			switch {
 			case name != "socket-proxy":
-				out = append(out, Violation{"R-COMPOSE-002", cf.path, fmt.Sprintf("service %q mounts the container runtime socket; only socket-proxy may", name), "route the request through socket-proxy instead of mounting the socket"})
+				out = append(out, Violation{"compose-docker-socket", cf.path, fmt.Sprintf("service %q mounts the container runtime socket; only socket-proxy may", name), "route the request through socket-proxy instead of mounting the socket"})
 			case !ro:
-				out = append(out, Violation{"R-COMPOSE-002", cf.path, "socket-proxy mounts the container runtime socket read-write", "mount it read-only (:ro)"})
+				out = append(out, Violation{"compose-docker-socket", cf.path, "socket-proxy mounts the container runtime socket read-write", "mount it read-only (:ro)"})
 			}
 		}
 	}
@@ -154,15 +154,15 @@ func checkComposeRoutes(r *Repo) []Violation {
 		for _, name := range slices.Sorted(maps.Keys(cf.services)) {
 			svc := cf.services[name]
 			if _, ok := svc["container_name"]; ok {
-				out = append(out, Violation{"R-COMPOSE-003", cf.path, fmt.Sprintf("service %q sets container_name", name), "remove it; Compose names containers, so stacks and replicas do not collide"})
+				out = append(out, Violation{"compose-no-name-link-ops-route", cf.path, fmt.Sprintf("service %q sets container_name", name), "remove it; Compose names containers, so stacks and replicas do not collide"})
 			}
 			if _, ok := svc["links"]; ok {
-				out = append(out, Violation{"R-COMPOSE-003", cf.path, fmt.Sprintf("service %q uses links", name), "remove it; services reach each other through networks"})
+				out = append(out, Violation{"compose-no-name-link-ops-route", cf.path, fmt.Sprintf("service %q uses links", name), "remove it; services reach each other through networks"})
 			}
 			labels := labelsOf(svc)
 			for _, key := range slices.Sorted(maps.Keys(labels)) {
 				if strings.Contains(key, "loadbalancer.server.port") && labels[key] == "8081" {
-					out = append(out, Violation{"R-COMPOSE-003", cf.path, fmt.Sprintf("service %q routes the ops port 8081 via %s", name, key), "remove the label; port 8081 serves probes only and is never routed"})
+					out = append(out, Violation{"compose-no-name-link-ops-route", cf.path, fmt.Sprintf("service %q routes the ops port 8081 via %s", name, key), "remove the label; port 8081 serves probes only and is never routed"})
 				}
 			}
 		}
@@ -196,7 +196,7 @@ func checkComposeImages(r *Repo) []Violation {
 		for _, name := range slices.Sorted(maps.Keys(cf.services)) {
 			img, ok := cf.services[name]["image"].(string)
 			if ok && !strings.Contains(img, "${") && !strings.Contains(img, "@sha256:") {
-				out = append(out, Violation{"R-COMPOSE-004", cf.path, fmt.Sprintf("service %q image %q is not pinned by digest", name, img), "pin it: image@sha256:<digest> (docker buildx imagetools inspect <image>)"})
+				out = append(out, Violation{"compose-image-digest", cf.path, fmt.Sprintf("service %q image %q is not pinned by digest", name, img), "pin it: image@sha256:<digest> (docker buildx imagetools inspect <image>)"})
 			}
 		}
 	}
@@ -213,13 +213,13 @@ func checkHardening(r *Repo) []Violation {
 		for _, name := range slices.Sorted(maps.Keys(cf.services)) {
 			svc := cf.services[name]
 			if !hasItem(svc["cap_drop"], "ALL") {
-				out = append(out, Violation{"R-COMPOSE-005", cf.path, fmt.Sprintf("service %q does not drop all capabilities", name), "add cap_drop: [ALL]"})
+				out = append(out, Violation{"compose-hardening", cf.path, fmt.Sprintf("service %q does not drop all capabilities", name), "add cap_drop: [ALL]"})
 			}
 			if !hasItem(svc["security_opt"], "no-new-privileges:true") {
-				out = append(out, Violation{"R-COMPOSE-005", cf.path, fmt.Sprintf("service %q does not set no-new-privileges", name), "add security_opt: [\"no-new-privileges:true\"]"})
+				out = append(out, Violation{"compose-hardening", cf.path, fmt.Sprintf("service %q does not set no-new-privileges", name), "add security_opt: [\"no-new-privileges:true\"]"})
 			}
 			if ro, _ := svc["read_only"].(bool); !ro {
-				out = append(out, Violation{"R-COMPOSE-005", cf.path, fmt.Sprintf("service %q has a writable root filesystem", name), "add read_only: true and write to a tmpfs or a named volume"})
+				out = append(out, Violation{"compose-hardening", cf.path, fmt.Sprintf("service %q has a writable root filesystem", name), "add read_only: true and write to a tmpfs or a named volume"})
 			}
 		}
 	}
@@ -252,7 +252,7 @@ func checkSocketProxy(r *Repo) []Violation {
 			continue
 		}
 		if cf.include {
-			out = append(out, Violation{"R-COMPOSE-006", cf.path, "top-level include merges a file the harness does not check", "list the file in the Makefile merge instead"})
+			out = append(out, Violation{"compose-socket-proxy", cf.path, "top-level include merges a file the harness does not check", "list the file in the Makefile merge instead"})
 		}
 		out = append(out, socketNetworkDefs(cf)...)
 		for _, name := range slices.Sorted(maps.Keys(cf.services)) {
@@ -269,13 +269,13 @@ func socketNetworkDefs(cf composeFile) []Violation {
 	for _, key := range slices.Sorted(maps.Keys(cf.networks)) {
 		def, _ := cf.networks[key].(map[string]any)
 		if _, ok := def["name"]; ok {
-			out = append(out, Violation{"R-COMPOSE-006", cf.path, fmt.Sprintf("network %q sets name", key), "remove name; Compose names networks per project"})
+			out = append(out, Violation{"compose-socket-proxy", cf.path, fmt.Sprintf("network %q sets name", key), "remove name; Compose names networks per project"})
 		}
 		if _, ok := def["external"]; ok {
-			out = append(out, Violation{"R-COMPOSE-006", cf.path, fmt.Sprintf("network %q is external", key), "remove external; define networks in infra/compose/compose.yaml"})
+			out = append(out, Violation{"compose-socket-proxy", cf.path, fmt.Sprintf("network %q is external", key), "remove external; define networks in infra/compose/compose.yaml"})
 		}
 		if key == "socket" && (cf.path != baseCompose || def["internal"] != true) {
-			out = append(out, Violation{"R-COMPOSE-006", cf.path, "socket network is defined outside " + baseCompose + " or is not internal", "define it only there, with internal: true"})
+			out = append(out, Violation{"compose-socket-proxy", cf.path, "socket network is defined outside " + baseCompose + " or is not internal", "define it only there, with internal: true"})
 		}
 	}
 	return out
@@ -283,7 +283,7 @@ func socketNetworkDefs(cf composeFile) []Violation {
 
 func socketServiceProblems(cf composeFile, name string) []Violation {
 	svc := cf.services[name]
-	v := func(problem, fix string) Violation { return Violation{"R-COMPOSE-006", cf.path, problem, fix} }
+	v := func(problem, fix string) Violation { return Violation{"compose-socket-proxy", cf.path, problem, fix} }
 	var out []Violation
 	if _, ok := svc["extends"]; ok {
 		out = append(out, v(fmt.Sprintf("service %q uses extends, which copies keys the harness does not see", name), "write the keys in the service"))
@@ -367,7 +367,7 @@ func checkDockerfiles(r *Repo) []Violation {
 	for _, p := range paths {
 		data, err := r.read(p)
 		if err != nil {
-			continue // R-CAT-004 reports a missing Dockerfile of an active deployable
+			continue // catalog-deployable-files reports a missing Dockerfile of an active deployable
 		}
 		out = append(out, dockerfileProblems(p, data)...)
 	}
@@ -390,7 +390,7 @@ func dockerfileProblems(path string, data []byte) []Violation {
 			hasUser, hasHealth, user = false, false, ""
 			image, alias := fromArgs(fields[1:])
 			if image != "" && image != "scratch" && !stages[strings.ToLower(image)] && !strings.Contains(image, "@sha256:") {
-				out = append(out, Violation{"R-IMG-001", path, fmt.Sprintf("base image %q is not pinned by digest", image), "pin it: image@sha256:<digest> (docker buildx imagetools inspect <image>)"})
+				out = append(out, Violation{"dockerfile-hardening", path, fmt.Sprintf("base image %q is not pinned by digest", image), "pin it: image@sha256:<digest> (docker buildx imagetools inspect <image>)"})
 			}
 			if alias != "" {
 				stages[strings.ToLower(alias)] = true
@@ -407,10 +407,10 @@ func dockerfileProblems(path string, data []byte) []Violation {
 		}
 	}
 	if !hasUser || user == "" || user == "root" || user == "0" {
-		out = append(out, Violation{"R-IMG-001", path, "final stage has no non-root USER (missing, empty, root or 0)", "set a non-root user in the final stage, for example USER 65532:65532 (runtime contract)"})
+		out = append(out, Violation{"dockerfile-hardening", path, "final stage has no non-root USER (missing, empty, root or 0)", "set a non-root user in the final stage, for example USER 65532:65532 (runtime contract)"})
 	}
 	if !hasHealth {
-		out = append(out, Violation{"R-IMG-001", path, "final stage has no HEALTHCHECK instruction", "add HEALTHCHECK CMD [\"/service\",\"healthcheck\"] in the final stage (probes port 8081)"})
+		out = append(out, Violation{"dockerfile-hardening", path, "final stage has no HEALTHCHECK instruction", "add HEALTHCHECK CMD [\"/service\",\"healthcheck\"] in the final stage (probes port 8081)"})
 	}
 	return out
 }
@@ -479,14 +479,14 @@ func checkActionPins(r *Repo) []Violation {
 	var out []Violation
 	for _, w := range loadWorkflows(r) {
 		if w.err != nil {
-			out = append(out, Violation{"R-CI-001", w.path, "cannot parse workflow: " + w.err.Error(), "fix the YAML"})
+			out = append(out, Violation{"ci-action-sha", w.path, "cannot parse workflow: " + w.err.Error(), "fix the YAML"})
 			continue
 		}
 		eachValue(w.doc, "uses", func(uses string) {
 			if strings.HasPrefix(uses, "./") || strings.HasPrefix(uses, "docker://") || fullSHARe.MatchString(uses) {
 				return
 			}
-			out = append(out, Violation{"R-CI-001", w.path, fmt.Sprintf("uses %q is not pinned to a full commit SHA", uses), "pin it to the 40-character commit SHA and keep the tag in a comment"})
+			out = append(out, Violation{"ci-action-sha", w.path, fmt.Sprintf("uses %q is not pinned to a full commit SHA", uses), "pin it to the 40-character commit SHA and keep the tag in a comment"})
 		})
 	}
 	return out
@@ -497,15 +497,15 @@ func checkWorkflowHardening(r *Repo) []Violation {
 	var out []Violation
 	for _, w := range loadWorkflows(r) {
 		if w.err != nil {
-			continue // R-CI-001 reports the parse error
+			continue // ci-action-sha reports the parse error
 		}
 		top, _ := w.doc.(map[string]any)
 		if _, ok := top["permissions"]; !ok {
-			out = append(out, Violation{"R-CI-002", w.path, "workflow has no top-level permissions key", "add permissions: {contents: read} and widen per job only where needed"})
+			out = append(out, Violation{"ci-workflow-hardening", w.path, "workflow has no top-level permissions key", "add permissions: {contents: read} and widen per job only where needed"})
 		}
 		eachValue(w.doc, "run", func(script string) {
 			if strings.Contains(script, "${{") {
-				out = append(out, Violation{"R-CI-002", w.path, "run: script interpolates a ${{ }} expression (script injection)", "pass the value through env: and read the shell variable instead"})
+				out = append(out, Violation{"ci-workflow-hardening", w.path, "run: script interpolates a ${{ }} expression (script injection)", "pass the value through env: and read the shell variable instead"})
 			}
 		})
 	}

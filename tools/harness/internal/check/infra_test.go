@@ -29,7 +29,7 @@ networks:
 `
 }()
 
-// R-COMPOSE-006 reads keys as written, so every way to copy, merge, rename or re-attach must be refused.
+// compose-socket-proxy reads keys as written, so every way to copy, merge, rename or re-attach must be refused.
 func TestSocketProxyRule(t *testing.T) {
 	const frag = "services/core/compose.yaml"
 	cases := []struct {
@@ -76,12 +76,12 @@ func TestSocketProxyRule(t *testing.T) {
 			_, vs := Run(root)
 			var got []Violation
 			for _, v := range vs {
-				if v.Rule == "R-COMPOSE-006" {
+				if v.Rule == "compose-socket-proxy" {
 					got = append(got, v)
 				}
 			}
 			if len(got) != len(tc.want) {
-				t.Fatalf("got %d R-COMPOSE-006 violations, want %d: %v", len(got), len(tc.want), got)
+				t.Fatalf("got %d compose-socket-proxy violations, want %d: %v", len(got), len(tc.want), got)
 			}
 			for i, v := range got {
 				if !strings.Contains(v.Problem, tc.want[i]) {

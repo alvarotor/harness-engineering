@@ -34,18 +34,18 @@ var skipDirs = []string{".git", "node_modules", "vendor", "dist", "coverage", "o
 
 var (
 	linkRe    = regexp.MustCompile(`\]\(([^)\s]+)(?:\s+"[^"]*")?\)`)
-	ruleRowRe = regexp.MustCompile(`(?m)^\|\s*(R-[A-Z]+-\d{3})\s*\|`)
+	ruleRowRe = regexp.MustCompile(`(?m)^\|\s*([a-z]+(?:-[a-z0-9]+)+)\s*\|`)
 )
 
 func checkRequiredFiles(r *Repo) []Violation {
 	var out []Violation
 	for _, f := range requiredFiles {
 		if !r.exists(f) {
-			out = append(out, Violation{"R-STRUCT-001", f, "required harness file is missing", "restore it; removing harness files needs a decision change"})
+			out = append(out, Violation{"required-files", f, "required harness file is missing", "restore it; removing harness files needs a decision change"})
 		}
 	}
 	if info, err := os.Stat(r.abs(bootstrapPath)); err == nil && info.Mode()&0o111 == 0 {
-		out = append(out, Violation{"R-STRUCT-001", bootstrapPath, "bootstrap script is not executable, so a fresh clone cannot run it", "chmod +x " + bootstrapPath + " (git keeps the bit)"})
+		out = append(out, Violation{"required-files", bootstrapPath, "bootstrap script is not executable, so a fresh clone cannot run it", "chmod +x " + bootstrapPath + " (git keeps the bit)"})
 	}
 	return out
 }
@@ -58,19 +58,19 @@ func checkRoleSections(r *Repo) []Violation {
 		known[role+".md"] = true
 		data, err := r.read(rel)
 		if err != nil {
-			out = append(out, Violation{"R-AGENT-001", rel, "role definition missing", "write it with all required sections (see docs/agents/README.md)"})
+			out = append(out, Violation{"agent-role-sections", rel, "role definition missing", "write it with all required sections (see docs/agents/README.md)"})
 			continue
 		}
 		for _, s := range roleSections {
 			if !regexp.MustCompile(`(?m)^## ` + regexp.QuoteMeta(s) + `\s*$`).Match(data) {
-				out = append(out, Violation{"R-AGENT-001", rel, "missing section '## " + s + "'", "add the section"})
+				out = append(out, Violation{"agent-role-sections", rel, "missing section '## " + s + "'", "add the section"})
 			}
 		}
 	}
 	entries, _ := os.ReadDir(r.abs("docs/agents"))
 	for _, e := range entries {
 		if !e.IsDir() && strings.HasSuffix(e.Name(), ".md") && !known[e.Name()] {
-			out = append(out, Violation{"R-AGENT-001", "docs/agents/" + e.Name(), "unknown role; the role set is fixed", "merge it into an existing role, or add it through an architect decision change (and update tools/harness Roles)"})
+			out = append(out, Violation{"agent-role-sections", "docs/agents/" + e.Name(), "unknown role; the role set is fixed", "merge it into an existing role, or add it through an architect decision change (and update tools/harness Roles)"})
 		}
 	}
 	return out
@@ -80,7 +80,7 @@ func checkScopedAgents(r *Repo) []Violation {
 	var out []Violation
 	for _, f := range scopedAgents {
 		if !r.exists(f) {
-			out = append(out, Violation{"R-SCOPE-001", f, "scoped agent instructions missing", "restore the file"})
+			out = append(out, Violation{"agent-scoped-files", f, "scoped agent instructions missing", "restore the file"})
 		}
 	}
 	return out
@@ -115,7 +115,7 @@ func checkLinks(r *Repo) []Violation {
 				resolved = r.abs(target)
 			}
 			if _, err := os.Stat(resolved); err != nil {
-				out = append(out, Violation{"R-DOC-001", rel, "broken link: " + target, "fix the link or restore the target"})
+				out = append(out, Violation{"doc-links", rel, "broken link: " + target, "fix the link or restore the target"})
 			}
 		}
 		return nil
@@ -151,7 +151,7 @@ func markdownLinks(data []byte) []string {
 func checkRulesDocumented(r *Repo) []Violation {
 	data, err := r.read(validationPath)
 	if err != nil {
-		return nil // R-STRUCT-001 reports the missing file
+		return nil // required-files reports the missing file
 	}
 	documented := map[string]bool{}
 	for _, m := range ruleRowRe.FindAllSubmatch(data, -1) {
@@ -160,12 +160,12 @@ func checkRulesDocumented(r *Repo) []Violation {
 	var out []Violation
 	for _, rule := range Rules() {
 		if !documented[rule.ID] {
-			out = append(out, Violation{"R-DOC-002", validationPath, rule.ID + " is implemented but not documented", "add a table row for it"})
+			out = append(out, Violation{"doc-rules-table", validationPath, rule.ID + " is implemented but not documented", "add a table row for it"})
 		}
 		delete(documented, rule.ID)
 	}
 	for id := range documented {
-		out = append(out, Violation{"R-DOC-002", validationPath, id + " is documented but not implemented", "remove the row or implement the rule in tools/harness"})
+		out = append(out, Violation{"doc-rules-table", validationPath, id + " is documented but not implemented", "remove the row or implement the rule in tools/harness"})
 	}
 	return out
 }
@@ -181,7 +181,7 @@ func checkArchitectureMentions(r *Repo) []Violation {
 	var out []Violation
 	for _, d := range r.Catalog.Deployables {
 		if d.Status == "active" && !bytes.Contains(arch, []byte(d.Path)) {
-			out = append(out, Violation{"R-DOC-003", "ARCHITECTURE.md", d.Path + " is in the catalog but not in ARCHITECTURE.md", "add it to the service boundaries table (§2)"})
+			out = append(out, Violation{"doc-architecture-mentions", "ARCHITECTURE.md", d.Path + " is in the catalog but not in ARCHITECTURE.md", "add it to the service boundaries table (§2)"})
 		}
 	}
 	return out

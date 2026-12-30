@@ -40,11 +40,11 @@ const catFix = "edit " + catalogPath + " (see docs/catalog/README.md)"
 
 func checkCatalogSchema(r *Repo) []Violation {
 	if r.CatalogErr != nil {
-		return []Violation{{"R-CAT-001", catalogPath, "cannot load catalog: " + r.CatalogErr.Error(), catFix}}
+		return []Violation{{"catalog-schema", catalogPath, "cannot load catalog: " + r.CatalogErr.Error(), catFix}}
 	}
 	var out []Violation
 	bad := func(name, problem string) {
-		out = append(out, Violation{"R-CAT-001", catalogPath, fmt.Sprintf("%s: %s", name, problem), catFix})
+		out = append(out, Violation{"catalog-schema", catalogPath, fmt.Sprintf("%s: %s", name, problem), catFix})
 	}
 	seen := map[string]bool{}
 	for _, d := range r.Catalog.Deployables {
@@ -98,7 +98,7 @@ func checkLanguages(r *Repo) []Violation {
 			allowed = allowed || (e.Path == d.Path && e.Language == d.Language)
 		}
 		if !allowed {
-			out = append(out, Violation{"R-CAT-002", d.Path,
+			out = append(out, Violation{"catalog-language", d.Path,
 				fmt.Sprintf("language %q is not the default %q of %s and has no exception", d.Language, def, source),
 				fmt.Sprintf("use %s, or %s through an approved change", def, fix)})
 		}
@@ -117,16 +117,16 @@ func checkCatalogDisk(r *Repo) []Violation {
 		onDisk := r.exists(d.Path)
 		switch {
 		case d.Status == "planned" && onDisk:
-			out = append(out, Violation{"R-CAT-003", d.Path, "code exists but catalog status is planned", "set status: active in " + catalogPath})
+			out = append(out, Violation{"catalog-matches-disk", d.Path, "code exists but catalog status is planned", "set status: active in " + catalogPath})
 		case d.Status != "planned" && !onDisk:
-			out = append(out, Violation{"R-CAT-003", d.Path, "catalog status is " + d.Status + " but the folder is missing", "add the code, or set status: planned"})
+			out = append(out, Violation{"catalog-matches-disk", d.Path, "catalog status is " + d.Status + " but the folder is missing", "add the code, or set status: planned"})
 		}
 	}
 	for _, dir := range []string{"apps", "services"} {
 		entries, _ := os.ReadDir(r.abs(dir))
 		for _, e := range entries {
 			if p := dir + "/" + e.Name(); e.IsDir() && !known[p] {
-				out = append(out, Violation{"R-CAT-003", p, "deployable folder has no catalog entry", "add it to " + catalogPath + " or remove the folder"})
+				out = append(out, Violation{"catalog-matches-disk", p, "deployable folder has no catalog entry", "add it to " + catalogPath + " or remove the folder"})
 			}
 		}
 	}
@@ -148,7 +148,7 @@ func checkDeployableFiles(r *Repo) []Violation {
 		}
 		for _, f := range required {
 			if p := d.Path + "/" + f; !r.exists(p) {
-				out = append(out, Violation{"R-CAT-004", p, "required file missing for an active deployable", "add it (service templates generate it)"})
+				out = append(out, Violation{"catalog-deployable-files", p, "required file missing for an active deployable", "add it (service templates generate it)"})
 			}
 		}
 	}
@@ -167,7 +167,7 @@ func checkDependsOn(r *Repo) []Violation {
 	for _, d := range r.Catalog.Deployables {
 		for _, dep := range d.DependsOn {
 			if !names[dep] || dep == d.Name {
-				out = append(out, Violation{"R-CAT-005", catalogPath, fmt.Sprintf("%s depends on unknown or self %q", d.Name, dep), "fix depends_on or add the catalog entry"})
+				out = append(out, Violation{"catalog-depends-on", catalogPath, fmt.Sprintf("%s depends on unknown or self %q", d.Name, dep), "fix depends_on or add the catalog entry"})
 			}
 		}
 	}

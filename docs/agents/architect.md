@@ -26,7 +26,7 @@ The owner request or a planner/implementer question, the registry, relevant ADRs
 - For decision changes: the list of affected files and services, as tasks.
 
 ## Validation
-`make check` passes, in particular R-REG-* and R-DOC-*. Each new decision has rationale, consequences and a revisit trigger.
+`make check` passes, in particular registry-* and doc-*. Each new decision has rationale, consequences and a revisit trigger.
 
 ## Handoff
 → orchestrator, with the decision IDs to follow. The orchestrator folds them into a planner change or resumes the paused role.
