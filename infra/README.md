@@ -14,7 +14,14 @@ make logs SERVICE=traefik
 make down            # stop (volumes are kept)
 ```
 
-Then open `http://mail.localhost/` (Mailpit UI; services send mail to `mailpit:1025`).
+Then open (hosts from [`ARCHITECTURE.md` §7](../ARCHITECTURE.md#7-security-model-baseline-owasp-asvs-l1);
+`*.localhost` needs no DNS setup):
+
+| URL | What |
+|---|---|
+| `http://localhost/` | Frontend, once one exists |
+| `http://api.localhost/` | Backend API, once a service is public |
+| `http://mail.localhost/` | Mailpit UI; services send mail to `mailpit:1025` |
 
 Local values are dev-only: [`env/local/compose.env`](env/local/compose.env) and the dev Postgres password in
 [`env/local/secrets/`](env/local/secrets/). Deploys never read `env/local`. `make compose-config` validates both
