@@ -89,7 +89,7 @@ approval ([`ARCHITECTURE.md` §6](ARCHITECTURE.md#6-delivery-and-environments)).
 | Deployables never import each other; `packages/` is build-time only | [ARCHITECTURE §2](ARCHITECTURE.md#2-service-boundaries) |
 | Every deployable: container, non-root, env config, ops port 8081 `/livez` `/readyz` | [ARCHITECTURE §9](ARCHITECTURE.md#9-service-runtime-contract-every-deployable) |
 | No secrets in git; Traefik is the only exposed container | [ARCHITECTURE §7](ARCHITECTURE.md#7-security-model-baseline-owasp-asvs-l1) |
-| Unit tests for all code, coverage ≥ 80 %, e2e for user flows when possible | [testing.md](docs/standards/testing.md) |
+| Unit tests for all code, written first in lanes M and L, coverage ≥ 80 %, e2e for user flows when possible | [testing.md](docs/standards/testing.md) |
 | Every command runs through `make`; CI calls `make` targets; prod only from a tag `vX.Y.Z` on `main`, pushed by a human (never an agent) | [ARCHITECTURE §6](ARCHITECTURE.md#6-delivery-and-environments) |
 | No new infrastructure (broker, gateway, cache, Kubernetes…) before its trigger: start simple and reversible | [ARCHITECTURE §13](ARCHITECTURE.md#13-deferred-components-and-trigger-conditions) |
 | No tool-specific agent configuration committed; review checks it | [agent-tooling.md](docs/standards/agent-tooling.md) |

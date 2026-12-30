@@ -13,6 +13,7 @@ Security has its own role ([security-reviewer](security-reviewer.md)). Documenta
   - No dead or speculative code.
   - It follows the layering and contract rules.
   - Tests are meaningful, not just there for coverage.
+  - Lanes M and L: for each task group with code, the implementer's handoff shows the red run and a scenario → test map ([testing.md](../standards/testing.md#rules)).
   - Accepted ADR text is untouched.
 - **Docs pass:** lane M only. Check the diff against the [documentation map](README.md#documentation-map) and list missing docs as findings. In lane L the documentation role does this after review.
 - **Security sanity:**
@@ -29,7 +30,7 @@ Security has its own role ([security-reviewer](security-reviewer.md)). Documenta
 Read everything. Run `make` targets. Write only review reports. Never edit the code under review.
 
 ## Required inputs
-The change name, the diff, the test-engineer handoff (scenario mapping, coverage), the security report (if triggered), and the `make check` output.
+The change name, the diff, the implementer handoff (red runs, scenario → test map), the test-engineer handoff (scenario mapping, coverage), the security report (if triggered), and the `make check` output.
 
 ## Expected outputs
 A review report:

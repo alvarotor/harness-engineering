@@ -29,7 +29,7 @@ rules:
     - Reference ADRs by number instead of restating them. New architectural choices need a new ADR plus a registry entry in the same change.
     - "**Template only:** in the template, a new or changed choice is written into the rule text (with a one-line Why:), not an ADR or registry entry."
   tasks:
-    - Each task group lands its own unit tests (coverage >= 80%) and doc updates; no trailing "write tests" group.
+    - Each task group lands its own unit tests (coverage >= 80%) and doc updates; a task group with code writes them test-first (red, green, cover; docs/standards/testing.md); no trailing "write tests" group.
     - Include tasks to update docs/decisions/registry.yaml, docs/catalog/services.yaml, scoped AGENTS.md and templates when the change affects them.
     - "**Template only:** in the template, skip the registry task; update the rule text instead (CONTRIBUTING.md \"Template only: Changing the template\")."
     - User-facing flows include a Playwright e2e task, or state why e2e is not possible.
