@@ -19,9 +19,11 @@ this one.
 ## Requirements
 
 - `make`
-- Go 1.26.1 or newer (the harness pins `toolchain go1.26.1`)
-- Docker, for the local stack and image scans
-- Node.js, for the OpenSpec CLI
+- Go 1.26.1 or newer (`go.mod` requires `go 1.26.1`)
+- golangci-lint, for lint
+- OpenSpec CLI, and Node.js to run it
+- buf, for contracts (used from the first gRPC call)
+- Docker with Compose v2, for the local stack and image scans
 
 `make doctor` lists any missing developer tools.
 

@@ -5,14 +5,14 @@ Own how things are built, configured, provisioned and deployed: Compose, Traefik
 
 ## Responsibilities
 - Keep local, dev and prod running the same images. Keep local development a single `make up`.
-- Maintain `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env`, `infra/deploy`, `.github/workflows` and the root `Makefile`.
+- Maintain `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env`, `infra/deploy`, `.github/workflows`, `scripts/`, the root `Makefile` and the root tool configs (`.golangci.yml`, `.editorconfig`, `.gitignore`).
 - Implement CI/CD and the security scanners. Pin actions by SHA and images by digest.
 - Run dev deploys. Prepare prod releases (tag name and `main` commit) for a human to push; never push a release tag or trigger a prod deploy ([`ARCHITECTURE.md` §6](../../ARCHITECTURE.md#6-delivery-and-environments)). Execute dev rollbacks; a prod rollback re-runs a release, which a human starts.
 - Keep `infra/**` and `.github/**` passing the harness compose, image and CI rules (R-COMPOSE-*, R-IMG-001, R-CI-*).
 - Document your own work (`infra/**/README.md`, deploy and rollback notes) as listed in the [documentation map](README.md#documentation-map).
 
 ## Allowed actions
-- Edit `infra/**`, `.github/**`, `Makefile`, service `Dockerfile`s.
+- Edit `infra/**`, `.github/**`, `Makefile`, `scripts/**`, `.golangci.yml`, `.editorconfig`, `.gitignore`, service `Dockerfile`s.
 - Run Docker and `make` targets (IaC tools once Q6 is decided).
 - IaC `apply` only with explicit owner approval. Never push release tags or start prod releases or rollbacks.
 - Every `make deploy` runs `scripts/confirm.sh` (`ARCHITECTURE.md` §6): at a terminal the person types the environment name; CI sets

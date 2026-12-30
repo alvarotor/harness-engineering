@@ -1,4 +1,4 @@
-# To do next day
+# To do
 
 Repo `main` is at `9ed4d46`, with no open PRs.
 
@@ -24,3 +24,7 @@ Repo `main` is at `9ed4d46`, with no open PRs.
 - Trivy finds fixable HIGH CVEs in the Go standard library of the Traefik image (for example CVE-2026-97044, CVE-2026-97053), fixed in Go 1.26.12 and 1.27.5. The image is built with Go 1.27.3.
 - The job also failed on the Traefik upgrade PR (#2) and on PRs #4, #5 and #6. It is not a required check, so it does not block merges.
 - Fix: move to a Traefik image built with a fixed Go version, or pin a newer digest. Only if neither is possible, add a reviewed Trivy ignore.
+
+## 7. Test the service template after the version updates
+- The template's builder `golang:1.26-alpine` (Go 1.26.11) has 4 fixable HIGH stdlib CVEs (fixed in Go 1.26.12), so the first service's PR `deployable` job would fail its image scan; `govulncheck` also finds reachable stdlib issues below 1.26.12.
+- After updating all versions (builder digest, `go` line in `go.mod`, Go in CI), test with a demo service: `./scripts/new-service.sh demo /tmp/x`, then `make -C /tmp/x/services/demo lint test image`, `make image-scan IMAGE=harness-engineering-demo:local`, and `govulncheck ./...` in the demo. Then run `make check`, `make vuln` and `make compose-config`.

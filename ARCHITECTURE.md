@@ -69,7 +69,7 @@ Breaking contract changes need a new version package (`v<N+1>`). Messaging, when
 │   ├── compose/              # base + local + deploy overlays (same images everywhere)
 │   ├── traefik/              # static config
 │   ├── postgres/             # init: databases + roles per service
-│   ├── env/{local,dev,prod}/ # NON-secret config per environment
+│   ├── env/local/            # dev-only config for `make up`; dev/prod values come from the release env file
 │   ├── deploy/               # deploy script (SSH + Compose)
 │   └── k8s/                  # planned: only after a decision approves Kubernetes
 ├── templates/                # generators: go-service (frontend/auth templates once decided)
@@ -84,7 +84,7 @@ Breaking contract changes need a new version package (`v<N+1>`). Messaging, when
 
 | Env | Runs on | Images | Trigger | Secrets |
 |---|---|---|---|---|
-| local | developer machine, `make up` | built locally | — | `infra/env/local/*.env` (dev-only values) |
+| local | developer machine, `make up` | built locally | — | `infra/env/local/compose.env` and `infra/env/local/secrets/` (dev-only values) |
 | dev | a Linux host with Docker Compose, over SSH | GHCR, by digest | merge to `main` | GitHub Environment `dev` → `0600` secret files |
 | prod | a Linux host with Docker Compose, over SSH | **same digests** as dev | tag `vX.Y.Z` on `main`, pushed by a developer (no approval step) | GitHub Environment `prod` → `0600` secret files |
 

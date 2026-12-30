@@ -133,7 +133,7 @@ The template keeps no decision records, no specs and no archived changes. A chan
 
 - [Conventional Commits](https://www.conventionalcommits.org/): `feat(core): …`, `fix(auth): …`, `docs: …`, `chore(harness): …`.
 - One OpenSpec change per branch: `change/<change-name>`.
-- Never commit secrets, `.env` files with real values, or generated artifacts other than `contracts/openapi/`.
+- Never commit secrets, `.env` files with real values, or generated artifacts.
 
 ## Definition of Done
 

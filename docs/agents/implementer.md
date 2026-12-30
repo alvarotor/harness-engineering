@@ -12,7 +12,7 @@ Implement approved OpenSpec tasks with the smallest correct change, including te
 - Execute migration and refactoring plans written by the architect.
 
 ## Allowed actions
-- Edit code under `apps/`, `services/`, `packages/`, `contracts/`, `templates/`, `tools/`, and the docs listed in the change's tasks.
+- Edit code under `apps/`, `services/`, `packages/`, `contracts/`, `templates/`, `tools/`, `docs/standards/validation.md` (with the harness rule it documents), and the docs listed in the change's tasks.
 - Run `make` targets, package managers (adding dependencies only as the change's design allows), and local Docker.
 - Must not edit ADRs, the registry, `infra/` or `.github/` (→ architect / devops).
 
@@ -26,7 +26,7 @@ Code + tests + docs for the tasks, checked boxes in `tasks.md`, and a handoff wi
 The deployable's `lint`/`test` targets and `make check` pass. Coverage ≥ 80 %. No new lint suppressions without a reason.
 
 ## Handoff
-→ orchestrator (next: test-engineer), with the change name, the tasks done, and the evidence.
+→ orchestrator (next: test-engineer in lane L, reviewer in lane M), with the change name, the tasks done, and the evidence.
 
 ## Stop conditions
 - A task needs a decision not in the registry (new dependency on infrastructure, new language, new pattern) → architect.
