@@ -5,8 +5,10 @@ this repository. `make check`, `make doctor` and `scripts/bootstrap.sh` never de
 
 Why they are not in the bootstrap: the repository stays tool-neutral. The roles are defined only in
 [`docs/agents/`](../agents/README.md), and no tool-specific agent configuration is committed. Each tool runs
-code on the developer's machine, so it is a supply-chain change that needs its own review
-([security trigger](security.md#security-review-triggers)).
+code on the developer's machine, but it is configured per developer outside the repository, so it is not a
+change to the repository and no [security trigger](security.md#security-review-triggers) applies; installing one
+needs owner approval ([`AGENTS.md` §7](../../AGENTS.md#7-roles-and-approvals)), and the owner may ask the
+security-reviewer first (accepted risk in [`security.md`](security.md#known-accepted-risks-template-defaults)).
 
 ## Where tools are configured
 Each developer configures optional tools in their **personal** agent configuration, outside the repository. No personal
