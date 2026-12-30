@@ -19,7 +19,6 @@ type Deployable struct {
 	Path         string    `yaml:"path"`
 	Language     string    `yaml:"language"`
 	Status       string    `yaml:"status"`
-	Owner        string    `yaml:"owner"`
 	Domain       string    `yaml:"domain"`
 	Description  string    `yaml:"description"`
 	Exposed      string    `yaml:"exposed"`
@@ -63,8 +62,8 @@ func checkCatalogSchema(r *Repo) []Violation {
 		if !catalogStatus[d.Status] {
 			bad(d.Name, fmt.Sprintf("invalid status %q", d.Status))
 		}
-		if d.Owner == "" || d.Language == "" {
-			bad(d.Name, "owner and language are required")
+		if d.Language == "" {
+			bad(d.Name, "language is required")
 		}
 		if d.Kind == "service" && d.Domain == "" {
 			bad(d.Name, "services must name their business domain")

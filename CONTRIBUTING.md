@@ -7,7 +7,8 @@ This repository is built by humans and AI agents following the same rules. Start
 
 Licensed under the [Apache License 2.0](LICENSE) (attribution in [`NOTICE`](NOTICE)): anyone may copy, use, modify
 and redistribute this template. Pull requests from anyone are welcome and follow the same lanes, checks and owner
-approvals as any other change. By submitting a contribution you agree it is licensed under Apache-2.0 (section 5 of
+approvals as any other change. A contributor without write access is not an owner: a developer with write access
+approves their gated items. By submitting a contribution you agree it is licensed under Apache-2.0 (section 5 of
 the license).
 
 ## Prerequisites
@@ -132,7 +133,11 @@ The template keeps no decision records, no specs and no archived changes. A chan
 ## Commits and branches
 
 - [Conventional Commits](https://www.conventionalcommits.org/): `feat(core): …`, `fix(auth): …`, `docs: …`, `chore(harness): …`.
-- One OpenSpec change per branch: `change/<change-name>`.
+- One OpenSpec change per branch: `change/<change-name>`. Several people work in parallel, each on their own branch,
+  and each approves their own proposals ([`AGENTS.md` §7](AGENTS.md#7-roles-and-approvals)).
+- Two branches that record the same decision, answer the same open question or take the same ADR number meet at
+  merge: the later pull request rebases, renumbers, and asks the other author when the decisions disagree.
+  Why: parallel branches share no lock on decision IDs; the merge is where they meet.
 - Never commit secrets, `.env` files with real values, or generated artifacts.
 
 ## Definition of Done

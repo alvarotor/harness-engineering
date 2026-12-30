@@ -62,6 +62,15 @@ The orchestrator classifies every request. When in doubt, take the higher lane.
 Archiving needs no owner approval. Never claim a check passed unless you ran it and saw it pass.
 
 ## 7. Roles and approvals
+**The owner** is any developer with write access to the repository; in a session, the developer with write access who
+drives it. Every developer is equal in approvals: any of them opens a branch, changes anything and may approve any
+gated item below, including their own proposal; agents never approve.
+Why: the gate keeps agents from deciding alone; it needs a human, not a named person.
+Revisit when: an approval needs a second person (then a ruleset approval count or `CODEOWNERS`).
+Ownership elsewhere is about code, not people: a service owns its database and proto package
+([ARCHITECTURE §4](ARCHITECTURE.md#4-data-ownership), [`contracts/AGENTS.md`](contracts/AGENTS.md)), and a role owns
+its folder and fixes its findings ([`docs/agents/`](docs/agents/README.md)).
+
 Roles: [`docs/agents/`](docs/agents/README.md). The orchestrator is the entry point and never edits.
 Every role documents its own work in the same step and lists the docs in its handoff.
 Never silently make expensive, security-sensitive or hard-to-reverse decisions: ask the owner.

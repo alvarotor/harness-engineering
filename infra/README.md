@@ -209,7 +209,7 @@ the workflows cannot check them.
    (`NAME=value` lines, one per line; becomes the secret files). Never store them as repository secrets.
 5. **No repository-level secrets.** Only environment secrets exist, so a PR job cannot read them.
 6. **Fork pull requests get no secrets:** keep "Send secrets to workflows from fork pull requests" off.
-7. **Ruleset `main`** (default branch): pull request required (no approval count, so the owner can merge their own),
+7. **Ruleset `main`** (default branch): pull request required (no approval count, so any developer with write access can merge their own),
    status checks **`check`** and **`security`** (from the `pr` workflow) required, **no bypass actors, admins included**.
    No CODEOWNERS file. Review between people is optional; the reviewer role is the code-quality gate before merge in
    lanes M and L, not a deploy gate. Why: the ruleset keeps every change behind the checks.
