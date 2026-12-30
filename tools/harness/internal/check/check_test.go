@@ -57,7 +57,6 @@ deployables:
     path: services/core
     language: go
     status: active
-    owner: team
     domain: orders
     personal_data: []
     depends_on: [auth]
@@ -66,7 +65,6 @@ deployables:
     path: services/auth
     language: typescript
     status: planned
-    owner: team
     domain: identity
     personal_data: [email]
   - name: web
@@ -74,7 +72,6 @@ deployables:
     path: apps/web
     language: typescript
     status: planned
-    owner: team
     personal_data: []
     depends_on: [core]
 `
@@ -287,12 +284,15 @@ func TestEachRuleDetectsItsViolation(t *testing.T) {
 		{"current entry in history", "registry-history", func(t *testing.T, r string) {
 			write(t, r, historyPath, "version: 1\npreferences:\n  - id: P-0009\n    statement: still current\n    source: user\nassumptions:\n  - id: A9\n    statement: x\n")
 		}},
-		{"empty owner", "catalog-schema", func(t *testing.T, r string) { replace(t, r, catalogPath, "owner: team", `owner: ""`) }},
+		{"empty language", "catalog-schema", func(t *testing.T, r string) { replace(t, r, catalogPath, "language: go", `language: ""`) }},
+		{"leftover owner field", "catalog-schema", func(t *testing.T, r string) {
+			replace(t, r, catalogPath, "domain: orders", "owner: team\n    domain: orders")
+		}},
 		{"bad kind", "catalog-schema", func(t *testing.T, r string) { replace(t, r, catalogPath, "kind: app", "kind: lambda") }},
 		{"path mismatch", "catalog-schema", func(t *testing.T, r string) { replace(t, r, catalogPath, "path: apps/web", "path: apps/webby") }},
 		{"bad name and status", "catalog-schema", func(t *testing.T, r string) {
 			replace(t, r, catalogPath, "name: web", "name: Web")
-			replace(t, r, catalogPath, "status: planned\n    owner: team\n    personal_data: []", "status: draft\n    owner: team\n    personal_data: []")
+			replace(t, r, catalogPath, "status: planned\n    personal_data: []", "status: draft\n    personal_data: []")
 		}},
 		{"duplicate name", "catalog-schema", func(t *testing.T, r string) { replace(t, r, catalogPath, "name: auth", "name: core") }},
 		{"service without domain", "catalog-schema", func(t *testing.T, r string) { replace(t, r, catalogPath, "domain: orders", `domain: ""`) }},
