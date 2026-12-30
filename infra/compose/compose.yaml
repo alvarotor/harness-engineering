@@ -9,7 +9,7 @@ name: harness-engineering
 
 services:
   traefik:
-    image: traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267
+    image: traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
     # Static file is mounted under another name: Traefik loads /etc/traefik/traefik.yml by itself and ignores flags.
     command: ["--configFile=/etc/traefik/static.yml"]
     # Non-root (65532). Binding 80/443 as non-root needs the unprivileged port floor lowered inside the netns.
@@ -43,7 +43,7 @@ services:
   # Everything else returns 403 (path) or 405 (method). Only this service mounts the socket, read-only.
   # Runs as 65534 and joins the host docker group (DOCKER_GID) to read the socket.
   socket-proxy:
-    image: wollomatic/socket-proxy:1.13.2@sha256:ff95d6ff6c27853005ef85eb8f4ab5923dc3d2f1e055f98fb6aeeaceec3fe848
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
     user: "65534:65534"
     group_add: ["${DOCKER_GID:-999}"]
     command:
@@ -71,12 +71,12 @@ services:
   # One server, one database and two roles per service. Init scripts: infra/postgres/init/README.md.
   # The superuser password is read from a file (POSTGRES_PASSWORD_FILE), so `inspect` shows a path, not a value.
   postgres:
-    image: postgres:17.11-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets: [postgres_password]
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
     networks: [data]
     healthcheck:

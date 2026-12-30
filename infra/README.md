@@ -56,10 +56,10 @@ Pinned images (bump with `docker buildx imagetools inspect <image>` and take the
 
 | Service | Image |
 |---|---|
-| traefik | `traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267` |
-| socket-proxy | `wollomatic/socket-proxy:1.13.2@sha256:ff95d6ff6c27853005ef85eb8f4ab5923dc3d2f1e055f98fb6aeeaceec3fe848` |
-| postgres | `postgres:17.11-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac` |
-| mailpit (local) | `axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce` |
+| traefik | `traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09` |
+| socket-proxy | `wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045` |
+| postgres | `postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8` |
+| mailpit (local) | `axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721` |
 
 ### Traefik configuration
 
@@ -260,22 +260,25 @@ Run in CI, and locally with the same targets. Images are pinned by digest.
 - `make secrets-scan`: gitleaks `v8.30.1` over the full git history with [`gitleaks.toml`](gitleaks.toml). The only
   allowlisted paths are exactly `infra/env/local/compose.env` and `infra/env/local/secrets/postgres_password` (dev-only
   exception, see docs/standards/security.md accepted risks).
-- `make vuln`: govulncheck `v1.9.0` over `tools/harness` and every Go deployable. Fails on a reachable vulnerability.
-  It needs a local Go of at least 1.26.1: the harness and the service template require `go 1.26.1` in `go.mod`, so
-  an older Go refuses to build them. Install 1.26.1 or newer before running it.
-- `make image-scan IMAGE=<image>`: Trivy `0.76.2`, `--severity HIGH,CRITICAL --ignore-unfixed`, exit 1 on a finding.
+- `make vuln`: govulncheck `v1.11.0` over `tools/harness` and every Go deployable. Fails on a reachable vulnerability.
+  It needs a local Go of at least 1.27.5: the harness and the service template require `go 1.27.5` in `go.mod`, so
+  an older Go refuses to build them.
+- `make image-scan IMAGE=<image>`: Trivy `0.77.0`, `--severity HIGH,CRITICAL --ignore-unfixed`, exit 1 on a finding.
   CI runs it on every deployable image.
 - Infra images (socket proxy, Postgres, Traefik, Mailpit) are scanned in CI by the `infra-images` job in `pr.yml`.
   Every image listed by `make infra-images` is scanned. The job is report-only (`continue-on-error`): a finding is
   reported, never blocks a merge. The owner accepted this.
 
-Current results (2026-11-11, local runs): `make vuln` fails on GO-2026-4602 (standard library `os`, fixed in Go 1.26.1)
-while the local toolchain is 1.26.0; upgrading the toolchain clears it. `make image-scan` on the pinned infra images:
-`wollomatic/socket-proxy:1.13.2` is clean (replaced `tecnativa/docker-socket-proxy:v0.5.0`, 9 fixable HIGH);
-`postgres:17.11-alpine` has 44 fixable findings: 18 HIGH in the OS and 25 HIGH plus 1 CRITICAL in the bundled
-`gosu` binary (the current tag digest has the same findings; owner accepted). Mailpit `v1.33.1` was clean.
-Traefik (2026-12-15): `v3.7.18` had 7 fixable HIGH in its Alpine base; `v3.8.2` is clean (OS and binary).
-CI on 2026-12-15 also reported new fixable HIGH findings in Mailpit and Postgres; they are not re-counted here.
+Current results (2026-12-30, local runs, every image on its newest release): `make vuln` is clean, and an image
+generated from `templates/go-service` has no findings. The infra images still have fixable findings that no
+published image fixes yet:
+- `traefik:v3.8.3` and `axllent/mailpit:v1.35.1`: 3 HIGH in the Alpine base (busybox, CVE-2026-124747).
+- `postgres:19.0-alpine`: the same 3 HIGH in the Alpine base, plus 29 HIGH and 1 CRITICAL in the bundled `gosu`
+  binary (owner accepted).
+- `wollomatic/socket-proxy:1.14.0`: 5 HIGH in the Go standard library of each of its two binaries (built with Go
+  1.27.4, fixed in 1.27.5).
+
+Bump the digests when upstream rebuilds.
 
 ## Known limits
 
@@ -296,7 +299,7 @@ CI on 2026-12-15 also reported new fixable HIGH findings in Mailpit and Postgres
   [`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)). The leaked tag-push credential and
   off-`main` tag risks are rows in
   [`security.md` "Known accepted risks"](../docs/standards/security.md#known-accepted-risks-template-defaults).
-- **Unpinned transitive npm install (accepted by owner):** `openspec@1.14.1` is installed without a lockfile.
+- **Unpinned transitive npm install (accepted by owner):** `openspec@2.5.0` is installed without a lockfile.
 - **Infra image CVEs (owner accepted):** reported in CI by the `infra-images` job, not gated (see Security scans above).
 - **Traefik encoded dots (owner decision):** `%2e` is not denied (see Encoded characters and dots).
 - **No image signing or provenance:** a compromised GHCR push is trusted by digest.

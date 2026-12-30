@@ -19,7 +19,7 @@ this one.
 ## Requirements
 
 - `make`
-- Go 1.26.1 or newer (`go.mod` requires `go 1.26.1`)
+- Go 1.27.5 or newer (`go.mod` requires `go 1.27.5`)
 - golangci-lint, for lint
 - OpenSpec CLI, and Node.js to run it
 - buf, for contracts (used from the first gRPC call)
