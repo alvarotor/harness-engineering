@@ -143,7 +143,7 @@ What `make deploy` does ([`deploy/deploy.sh`](deploy/deploy.sh)):
    deploy is refused. The check runs before any file is read and before the host is contacted.
 1. Checks the environment name and that `KNOWN_HOSTS` has an entry for `HOST`. Without it the deploy stops.
 2. Turns the secrets file into `0600` files in a temporary folder. Values never reach a log; errors name a line number.
-3. Archives `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env/<env>` and every deployable fragment, plus the
+3. Archives `infra/compose`, `infra/traefik`, `infra/postgres`, `infra/env/<env>` (if it exists) and every deployable fragment, plus the
    env file (as `.env`, with `HARNESS_ENGINEERING_SECRETS_DIR=./secrets`) and the secret files. A failed archive stops the deploy.
 4. Sends the archive over SSH with `StrictHostKeyChecking=yes`, `UserKnownHostsFile` set to the pinned file and
    `GlobalKnownHostsFile=/dev/null`. On the host, `~/harness-engineering` is `755`, `.env` and `secrets/` keep their modes.
@@ -261,8 +261,8 @@ Run in CI, and locally with the same targets. Images are pinned by digest.
   allowlisted paths are exactly `infra/env/local/compose.env` and `infra/env/local/secrets/postgres_password` (dev-only
   exception, see docs/standards/security.md accepted risks).
 - `make vuln`: govulncheck `v1.9.0` over `tools/harness` and every Go deployable. Fails on a reachable vulnerability.
-  It needs a local Go of at least 1.26.1: the harness and the service template pin `toolchain go1.26.1`, and
-  `go 1.26.0` is the minimum language version. Install 1.26.1 or newer before running it.
+  It needs a local Go of at least 1.26.1: the harness and the service template require `go 1.26.1` in `go.mod`, so
+  an older Go refuses to build them. Install 1.26.1 or newer before running it.
 - `make image-scan IMAGE=<image>`: Trivy `0.76.2`, `--severity HIGH,CRITICAL --ignore-unfixed`, exit 1 on a finding.
   CI runs it on every deployable image.
 - Infra images (socket proxy, Postgres, Traefik, Mailpit) are scanned in CI by the `infra-images` job in `pr.yml`.
@@ -300,4 +300,4 @@ CI on 2026-12-15 also reported new fixable HIGH findings in Mailpit and Postgres
 - **Infra image CVEs (owner accepted):** reported in CI by the `infra-images` job, not gated (see Security scans above).
 - **Traefik encoded dots (owner decision):** `%2e` is not denied (see Encoded characters and dots).
 - **No image signing or provenance:** a compromised GHCR push is trusted by digest.
-- **`:ro` on the socket is not a control:** only `POST=0` and the proxy's path rules restrict the Docker API.
+- **`:ro` on the socket is not a control:** only the proxy's GET/HEAD path allow-list restricts the Docker API.

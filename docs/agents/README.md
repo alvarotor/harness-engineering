@@ -1,6 +1,6 @@
 # Agent roles
 
-Nine roles with no overlap. Each role file is the **canonical, tool-neutral contract** and the only definition of a role.
+Nine roles. Each role file is the **canonical, tool-neutral contract** and the only definition of a role.
 Any AI agent or a person follows it; no tool-specific file repeats or extends it.
 
 | Role | One-line purpose | Writes to |
@@ -8,12 +8,12 @@ Any AI agent or a person follows it; no tool-specific file repeats or extends it
 | [orchestrator](orchestrator.md) | Sequences the work, enforces evidence and owner gates. **Entry point** | nothing (delegates only) |
 | [architect](architect.md) | Owns decisions, boundaries and decision changes | `docs/adr`, `docs/decisions`, `ARCHITECTURE.md`, `docs/standards`, `docs/agents`, `AGENTS.md` files |
 | [planner](planner.md) | Turns requests into approved OpenSpec changes; archives them | `openspec/changes/**`, `openspec/specs/**` (archive), `docs/catalog` (planned entries) |
-| [implementer](implementer.md) | Implements tasks with unit and integration tests, and documents them | code, migrations, contracts, service docs |
+| [implementer](implementer.md) | Implements tasks with unit and integration tests, and documents them | code, migrations, contracts, service docs, `docs/standards/validation.md` |
 | [test-engineer](test-engineer.md) | Independent verification: coverage gaps, contract, migration and e2e tests | tests, `e2e/` |
 | [security-reviewer](security-reviewer.md) | ASVS L1 review of security-sensitive changes only | reports only |
 | [reviewer](reviewer.md) | Correctness and design fit; last code-quality gate | reports only |
 | [documentation](documentation.md) | Verifies each role documented its work; fixes gaps | Markdown docs, `docs/catalog` (fixes only) |
-| [devops](devops.md) | Compose, Traefik, CI/CD, deploys (IaC once Q6) | `infra/`, `.github/`, `Makefile` |
+| [devops](devops.md) | Compose, Traefik, CI/CD, deploys (IaC once Q6) | `infra/`, `.github/`, `Makefile`, `scripts/`, root tool configs |
 
 ## Separation rules
 - **Orchestrator** never edits files, so it cannot do work it should delegate.
@@ -30,7 +30,7 @@ What each kind of change must update. The author does it, and documentation veri
 | a decision, preference or convention | `docs/decisions/registry.yaml` (+ `changelog` in `history.yaml`), ADR + ADR index, affected `docs/standards`, `AGENTS.md` files | architect |
 | a deployable's behavior, config or env vars | its `README.md` (purpose, env vars, commands), its `AGENTS.md` if rules change | implementer |
 | deployables, ownership, data or dependencies | `docs/catalog/services.yaml`; when the deployable becomes `active`, also the dependency diagram in `docs/catalog/README.md` and `ARCHITECTURE.md` §2 | planner (`planned` entry), implementer (`active`, diagram, §2) |
-| a contract | the proto comments; `contracts/openapi` regenerated | implementer |
+| a contract | the proto comments | implementer |
 | personal data fields | the catalog's `personal_data` | implementer |
 | infra, Compose, CI, deploys | `infra/**/README.md`, the deploy/rollback notes in the change, `ARCHITECTURE.md` §6 if topology changes | devops |
 | tests or the testing approach | the coverage table in `docs/standards/testing.md`; the e2e-not-possible reason in `tasks.md` | test-engineer |

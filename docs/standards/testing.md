@@ -13,7 +13,7 @@ What every change must satisfy:
 ## Rules
 - **Exempt from the unit-test-presence rule:** generated code, type-only files, pure wiring entrypoints (`main.go`, `main.ts(x)`).
   Exempt files are also excluded from coverage. Nothing else is excluded.
-- **Coverage thresholds** may be raised per deployable but never lowered without a superseding ADR.
+- **Coverage thresholds** may be raised per deployable but never lowered without owner approval ([`AGENTS.md` §7](../../AGENTS.md#7-roles-and-approvals)).
 - **Deterministic tests:** no real external network, no sleeps for synchronization, inject clocks and ID generators, no order dependence.
 - **Test names describe behavior:** `TestPlaceOrder_RejectsEmptyCart`, `it("rejects an empty cart")`.
 - **Fixtures** live next to the tests (`testdata/` in Go). No shared mutable fixtures.

@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Rules for every AI agent and human in this repository. Scoped `AGENTS.md` files add rules for their
-folder and never relax these. The repository is the memory; never rely on chat history for anything durable.
+Scoped `AGENTS.md` files add rules for their
+folder and never relax the rules in this file. The repository is the memory; never rely on chat history for anything durable.
 **Stage:** way of working + first basic architecture; no product features yet. This repo is a reusable product base.
 Each product is its own repository created from this template; this repo never holds a product
 ([`docs/standards/new-product.md`](docs/standards/new-product.md)). The product is not chosen yet.

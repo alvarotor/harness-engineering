@@ -4,7 +4,7 @@ schema: spec-driven
 # Keep this to constraints an agent cannot infer from code. Details live in the linked files.
 context: |
   Repository = project memory. Read AGENTS.md first. Before writing any artifact, read:
-  - docs/decisions/registry.yaml (current decisions D-*, preferences P-*, assumptions A-*, open questions Q-*)
+  - docs/decisions/registry.yaml (current decisions D-NNNN, preferences P-NNNN, assumptions A<n>, open questions Q<n>)
   - only the ARCHITECTURE.md sections, docs/standards and ADRs the change touches
   If a request conflicts with a higher layer, report it in the AGENTS.md §4 format and wait for the owner.
   Never silently override a recorded decision.
@@ -31,6 +31,7 @@ rules:
   tasks:
     - Each task group lands its own unit tests (coverage >= 80%) and doc updates; no trailing "write tests" group.
     - Include tasks to update docs/decisions/registry.yaml, docs/catalog/services.yaml, scoped AGENTS.md and templates when the change affects them.
+    - "**Template only:** in the template, skip the registry task; update the rule text instead (CONTRIBUTING.md \"Template only: Changing the template\")."
     - User-facing flows include a Playwright e2e task, or state why e2e is not possible.
     - The last task group runs `make check` and records the result.
 
@@ -42,3 +43,4 @@ operations:
   archive:
     guidance:
       - Archive only after `make check` passes and every decision in the change is reflected in the registry.
+      - "**Template only:** in the template, every decision is reflected in the rule text instead, and the archive folder is deleted in the same pull request."
