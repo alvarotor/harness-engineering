@@ -14,6 +14,13 @@ Give security-sensitive changes an independent review, against OWASP ASVS L1 and
   - container hardening
   - PII in logs, events and JWT claims
   - dependency and scanner findings
+  - security checks not weakened (harness rules, gitleaks allowlist, gosec, scanner targets, coverage and thresholds, security CI jobs, deploy confirmation)
+  - workflow triggers, untrusted input in `run:` steps, and use of secrets and environments
+  - outbound calls to user-supplied URLs (server-side request forgery)
+  - database users and grants (each service reaches only its own database)
+  - Compose container settings (`user`, capabilities, `privileged`, `security_opt`, mounts)
+  - security process rules not relaxed (agents never push tags, the `independent` rule, `ARCHITECTURE.md` §7)
+  - cryptography (vetted libraries, no custom crypto, secure randomness)
 - Write a short threat note for new public endpoints or new data flows: what can go wrong, and how it is mitigated.
 - Check that the personal-data inventory in the catalog matches the change.
 - Keep the status column and accepted-risk table in `docs/standards/security.md` honest, by proposing updates through documentation.
