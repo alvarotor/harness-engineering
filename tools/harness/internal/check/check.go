@@ -52,6 +52,7 @@ func Rules() []Rule {
 		{"R-COMPOSE-003", checkComposeRoutes},
 		{"R-COMPOSE-004", checkComposeImages},
 		{"R-COMPOSE-005", checkHardening},
+		{"R-COMPOSE-006", checkSocketProxy},
 		{"R-IMG-001", checkDockerfiles},
 		{"R-CI-001", checkActionPins},
 		{"R-CI-002", checkWorkflowHardening},
