@@ -222,5 +222,7 @@ resource limits in each deployable's Compose fragment, DNS service names only. P
 | Shared Go code for all services (today each service copies `internal/platform`) | the second service |
 | Import rules enforced with golangci-lint `depguard` (layers inside a service, no imports between deployables) | the first service with business code |
 | Local telemetry stack (for example `grafana/otel-lgtm` as a Compose profile) | traces are needed to debug |
-| Dependabot and an SBOM per image | the first deployable |
+| An SBOM per image | the first deployable |
+| Dependabot (automated update PRs for pinned images, Go modules and GitHub Actions; chosen over Renovate) | the first prod deploy |
 | `pnpm audit` in CI | the first TypeScript deployable |
+| Stricter Traefik TLS: TLS 1.3 minimum, post-quantum key exchange only (today Traefik's defaults are kept and its warning about non-post-quantum key exchange is accepted) | before any real user data in prod, once the product's clients are known to support it |
