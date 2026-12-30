@@ -4,7 +4,7 @@
 Verify independently that a change meets its specs and the testing standard.
 
 ## Responsibilities
-- Map every spec scenario to at least one test. Report scenarios that have no test.
+- Check the implementer's scenario → test map against the specs; if it is missing, report it to the orchestrator as a handoff defect, then build it. Report scenarios that have no test.
 - Close coverage gaps (≥ 80 %) with meaningful tests; never with assertion-free tests.
 - Own contract tests (`buf breaking`), migration tests and Playwright e2e in `/e2e`.
 - When e2e is not possible, verify that the reason is recorded in `tasks.md`.

@@ -6,6 +6,7 @@ Implement approved OpenSpec tasks with the smallest correct change, including te
 ## Responsibilities
 - Work task by task, in order. Mark each task done only after its verification passes.
 - Write unit tests for all new or changed code (coverage ≥ 80 %) and integration tests for adapters.
+- In lanes M and L work test-first, red → green → cover for each task group that adds or changes code ([testing.md](../standards/testing.md#rules)).
 - Add a fuzz test where [testing.md](../standards/testing.md) says it applies, or record the reason in `tasks.md`.
 - Follow the service layout, runtime contract and contracts rules (`docs/standards/engineering.md`, scoped `AGENTS.md`).
 - Create services only with `make new-service name=<x>`; keep `templates/` and `make template-test` green when changing the template.
@@ -22,6 +23,7 @@ An approved change (`openspec status --change <name>`), its specs, design and ta
 
 ## Expected outputs
 Code + tests + docs for the tasks, checked boxes in `tasks.md`, and a handoff with the commands run and their results.
+In lanes M and L the handoff also has, per task group with code, the red run (command and failing test names) and a scenario → test map.
 
 ## Validation
 The deployable's `lint`/`test` targets and `make check` pass. Coverage ≥ 80 %. No new lint suppressions without a reason.
