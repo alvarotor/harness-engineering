@@ -14,6 +14,7 @@ A change is done only when **every applicable item** holds and was **verified by
 ## Code
 - [ ] Unit tests for all new or changed code; coverage ≥ 80 % for the affected deployable or library.
 - [ ] Integration tests for new or changed adapters.
+- [ ] Fuzz tests for new or changed untrusted input parsing or decoding, request handling, money or security logic, or the reason in `tasks.md` ([testing.md](testing.md)).
 - [ ] Lint and format are clean.
 - [ ] Errors are handled; no PII or tokens in logs.
 

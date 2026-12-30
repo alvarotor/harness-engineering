@@ -33,7 +33,7 @@ What each kind of change must update. The author does it, and documentation veri
 | a contract | the proto comments | implementer |
 | personal data fields | the catalog's `personal_data` | implementer |
 | infra, Compose, CI, deploys | `infra/**/README.md`, the deploy/rollback notes in the change, `ARCHITECTURE.md` §6 if topology changes | devops |
-| tests or the testing approach | the coverage table in `docs/standards/testing.md`; the e2e-not-possible reason in `tasks.md` | test-engineer |
+| tests or the testing approach | the coverage table in `docs/standards/testing.md`; the e2e-not-possible and fuzz-not-applicable reasons in `tasks.md` | test-engineer |
 | security controls or risks | status column / accepted risks in `docs/standards/security.md` (through architect if a rule changes) | security-reviewer reports, architect edits |
 | validation rules | `docs/standards/validation.md` | implementer |
 | developer commands or prerequisites | root `README.md` / `CONTRIBUTING.md`, `make help` text | whoever changes them |
