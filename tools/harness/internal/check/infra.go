@@ -30,6 +30,8 @@ type composeFile struct {
 	path     string
 	fragment bool // deployable fragment (R-COMPOSE-005); infra/ services are hardened case by case
 	services map[string]map[string]any
+	networks map[string]any // top-level network definitions (R-COMPOSE-006)
+	include  bool           // has a top-level include (R-COMPOSE-006)
 	err      error
 }
 
@@ -55,9 +57,13 @@ func parseCompose(r *Repo, rel string) composeFile {
 	}
 	var doc struct {
 		Services map[string]map[string]any `yaml:"services"`
+		Networks map[string]any            `yaml:"networks"`
+		Include  any                       `yaml:"include"`
 	}
 	cf.err = yaml.Unmarshal(data, &doc)
 	cf.services = doc.Services
+	cf.networks = doc.Networks
+	cf.include = doc.Include != nil
 	return cf
 }
 
@@ -218,6 +224,124 @@ func checkHardening(r *Repo) []Violation {
 		}
 	}
 	return out
+}
+
+// socketProxyCommand is the reviewed Docker API allow-list (infra/README.md "Docker API"). Change both together.
+var socketProxyCommand = []any{
+	"-listenip=0.0.0.0",
+	"-proxyport=2375",
+	"-allowfrom=traefik",
+	"-allowGET=(/v[0-9.]+)?/(_ping|version|events|containers/json|containers/[^/]+/json|networks(/[^/]+)?)",
+	"-allowHEAD=(/v[0-9.]+)?/_ping",
+	"-allowhealthcheck",
+	"-loglevel=info",
+}
+
+const baseCompose = "infra/compose/compose.yaml"
+
+// socketProxyKeys are the only keys socket-proxy may set: any other one (entrypoint, env_file, environment,
+// extra_hosts, network_mode…) could widen what it allows or change who reaches it as "traefik".
+var socketProxyKeys = []string{"image", "user", "group_add", "command", "volumes", "networks", "healthcheck", "cap_drop", "security_opt", "read_only", "restart"}
+
+// checkSocketProxy keeps the Docker API reachable only by traefik, through the reviewed allow-list. The harness reads
+// keys as written, so anything that copies or merges configuration from elsewhere (extends, include) is refused.
+func checkSocketProxy(r *Repo) []Violation {
+	var out []Violation
+	for _, cf := range loadCompose(r) {
+		if cf.err != nil {
+			continue
+		}
+		if cf.include {
+			out = append(out, Violation{"R-COMPOSE-006", cf.path, "top-level include merges a file the harness does not check", "list the file in the Makefile merge instead"})
+		}
+		out = append(out, socketNetworkDefs(cf)...)
+		for _, name := range slices.Sorted(maps.Keys(cf.services)) {
+			out = append(out, socketServiceProblems(cf, name)...)
+		}
+	}
+	return out
+}
+
+// socketNetworkDefs: only the base file defines the internal socket network, and no file renames or attaches a
+// network (name, external), which could join the socket network under another key.
+func socketNetworkDefs(cf composeFile) []Violation {
+	var out []Violation
+	for _, key := range slices.Sorted(maps.Keys(cf.networks)) {
+		def, _ := cf.networks[key].(map[string]any)
+		if _, ok := def["name"]; ok {
+			out = append(out, Violation{"R-COMPOSE-006", cf.path, fmt.Sprintf("network %q sets name", key), "remove name; Compose names networks per project"})
+		}
+		if _, ok := def["external"]; ok {
+			out = append(out, Violation{"R-COMPOSE-006", cf.path, fmt.Sprintf("network %q is external", key), "remove external; define networks in infra/compose/compose.yaml"})
+		}
+		if key == "socket" && (cf.path != baseCompose || def["internal"] != true) {
+			out = append(out, Violation{"R-COMPOSE-006", cf.path, "socket network is defined outside " + baseCompose + " or is not internal", "define it only there, with internal: true"})
+		}
+	}
+	return out
+}
+
+func socketServiceProblems(cf composeFile, name string) []Violation {
+	svc := cf.services[name]
+	v := func(problem, fix string) Violation { return Violation{"R-COMPOSE-006", cf.path, problem, fix} }
+	var out []Violation
+	if _, ok := svc["extends"]; ok {
+		out = append(out, v(fmt.Sprintf("service %q uses extends, which copies keys the harness does not see", name), "write the keys in the service"))
+	}
+	switch name {
+	case "socket-proxy":
+		return append(out, socketProxyProblems(cf.path, svc, v)...)
+	case "traefik":
+		if !strings.HasPrefix(cf.path, infraPrefix) {
+			out = append(out, v("a deployable fragment defines traefik", "remove it; traefik is defined in infra/compose only"))
+		}
+		return out
+	}
+	if joinsNetwork(svc["networks"], "socket") {
+		out = append(out, v(fmt.Sprintf("service %q joins the socket network; only traefik and socket-proxy may", name), "remove the socket network from the service"))
+	}
+	for _, key := range []string{"network_mode", "pid", "ipc"} {
+		mode, _ := svc[key].(string)
+		if _, target, ok := strings.Cut(mode, ":"); ok && (target == "traefik" || target == "socket-proxy" || strings.HasPrefix(mode, "container:")) {
+			out = append(out, v(fmt.Sprintf("service %q shares the %s namespace of %q", name, key, target), "remove "+key+"; it would reach the Docker API as traefik"))
+		}
+	}
+	return out
+}
+
+func socketProxyProblems(path string, svc map[string]any, v func(string, string) Violation) []Violation {
+	if path != baseCompose {
+		return []Violation{v("socket-proxy is defined or overridden outside "+baseCompose, "configure it only in "+baseCompose)}
+	}
+	var out []Violation
+	for _, key := range slices.Sorted(maps.Keys(svc)) {
+		if !slices.Contains(socketProxyKeys, key) {
+			out = append(out, v(fmt.Sprintf("socket-proxy sets %q", key), "remove it; socket-proxy is configured only through its reviewed command"))
+		}
+	}
+	if l, _ := svc["command"].([]any); !slices.Equal(l, socketProxyCommand) {
+		out = append(out, v("socket-proxy command differs from the reviewed allow-list", "restore it, or change socketProxyCommand in tools/harness with a security review"))
+	}
+	if l, _ := svc["networks"].([]any); !slices.Equal(l, []any{"socket"}) {
+		out = append(out, v("socket-proxy joins networks other than exactly [socket]", "set networks: [socket]"))
+	}
+	// The allow-list relies on 1.14.0 anchoring its regexes (^…$); a version change needs a security review.
+	if img, _ := svc["image"].(string); !strings.HasPrefix(img, "wollomatic/socket-proxy:1.14.0@") {
+		out = append(out, v(fmt.Sprintf("socket-proxy image %q is not the reviewed wollomatic/socket-proxy:1.14.0", img), "restore it; a version change gets a security review and an update of this check"))
+	}
+	return out
+}
+
+// joinsNetwork accepts both network forms of the Compose spec: a list of names and a map keyed by name.
+func joinsNetwork(v any, network string) bool {
+	switch n := v.(type) {
+	case []any:
+		return slices.Contains(n, any(network))
+	case map[string]any:
+		_, ok := n[network]
+		return ok
+	}
+	return false
 }
 
 // hasItem reports whether a YAML list contains the exact string want.

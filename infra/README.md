@@ -38,7 +38,9 @@ Rules that the harness checks and the design depends on:
 
 - Only `traefik` publishes ports: `80` locally, `80` and `443` on a deploy.
 - Only `socket-proxy` mounts `/var/run/docker.sock`, read-only. Traefik reaches the Docker API only through it, and the
-  proxy allows only the paths in the [Docker API](#docker-api-socket-proxy) section.
+  proxy allows only the paths in the [Docker API](#docker-api-socket-proxy) section. R-COMPOSE-006 keeps that list
+  exactly as reviewed, and keeps every other service off the `socket` network and out of Traefik's namespaces; it
+  refuses `extends` and `include`, which would copy configuration the harness does not read.
 - Networks: `edge` (Traefik and deployables), `data` (internal: Postgres and backends), `socket` (internal: Traefik and the proxy).
 - Every third-party image is pinned by digest. Deployable images come from the release env file, not from tags.
 - No `container_name`, no `links`, no routing labels for port 8081 (the ops port).
@@ -52,7 +54,8 @@ Users (checked with `docker inspect --format '{{.Config.User}}'`):
 | postgres | starts as root, runs as uid 70 | The official entrypoint needs root for the data directory, then drops privileges |
 | mailpit (local) | `65532:65532` | Non-root, read-only root filesystem |
 
-Pinned images (bump with `docker buildx imagetools inspect <image>` and take the index digest):
+Pinned images (bump with `docker buildx imagetools inspect <image>` and take the index digest; a new socket-proxy
+version also changes R-COMPOSE-006 and needs a security review):
 
 | Service | Image |
 |---|---|
@@ -193,7 +196,8 @@ the workflows cannot check them.
 2. **Environment `prod`:** **no required reviewers**, deployment branches/tags = **tags `v*.*.*` only**. Releases work
    on trust: whoever pushes the tag releases ([`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)).
 3. Variables per environment: `DEPLOY_HOST` (empty = deploy skipped), `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (see the
-   host-key procedure above), `DOMAIN`, `ACME_EMAIL`.
+   host-key procedure above), `DOMAIN`, `ACME_EMAIL`. `dev` and `prod` use different hosts and different
+   `DEPLOY_SSH_KEY`s: a shared one makes the `dev` key root on prod (see the residual risk below).
 4. Secrets per environment: `DEPLOY_SSH_KEY` (private key of `DEPLOY_USER`, no passphrase) and `DEPLOY_ENV_FILE`
    (`NAME=value` lines, one per line; becomes the secret files). Never store them as repository secrets.
 5. **No repository-level secrets.** Only environment secrets exist, so a PR job cannot read them.
@@ -210,7 +214,10 @@ the workflows cannot check them.
    "Allow GitHub Actions to create and approve pull requests" off.
 10. Host prerequisites: Docker Engine and Compose v2; `DEPLOY_USER` in the `docker` group (see the residual risk below);
     ports 80 and 443 open (the host firewall allows 22, 80 and 443 only: Docker-published ports bypass UFW rules,
-    so only `traefik` publishes); a DNS record for `DOMAIN` pointing at the host.
+    so only `traefik` publishes); a DNS record for `DOMAIN` pointing at the host. The deploy key's line in
+    `~DEPLOY_USER/.ssh/authorized_keys` starts with `restrict` (no forwarding, no pty; the deploy needs neither; it
+    does not limit which commands the key runs).
+    The host pulls the images from GHCR: how it authenticates is open (see Known limits).
 11. **Template repository:** Settings → General → "Template repository" on, so products start from "Use this template"
     ([`new-product.md`](../docs/standards/new-product.md)). This template only; product repositories leave it off.
 12. **Outside contributors:** Settings → Actions → General → "Require approval for all external contributors": the
@@ -286,16 +293,21 @@ Bump the digests when upstream rebuilds.
 - HSTS and security headers are not configured: no public route exists yet.
 - Smoke test accepts any status below 500. Tighten with a health path when public routes exist.
 - Encoded dots (`%2e`) are not denied by Traefik (see Encoded characters and dots).
+- The host runs `docker compose pull` without logging in to GHCR, so private images fail to pull unless
+  `DEPLOY_USER` logged in by hand. Public packages
+  or a read-only token on the host (a new secret and accepted risk) is decided with hosting (Q6).
 - `main.yml` builds every deployable on each merge. Its `shortcut:` comment and ARCHITECTURE.md §11 describe when to change it.
 
 ### Residual risk (for `docs/standards/security.md`)
 
 - **Docker API read access (reduced by the allow-list):** the proxy allows only the paths in the Docker API section.
   A compromised Traefik can still read container configuration (`containers/{id}/json`) and events. Secrets are files,
-  and no secret goes into an environment value or label. Logs, archive and export are denied.
+  and no secret goes into an environment value or label. Logs, archive and export are denied. `make check`
+  (R-COMPOSE-006) fails if the allow-list changes or another service joins the `socket` network.
 - **Root on the deploy host (accepted):** `DEPLOY_USER` is in the `docker` group, which is root on the host. A
-  leaked `DEPLOY_SSH_KEY` gives host root. Mitigated by a dedicated host, a key that exists only in `prod`/`dev`
-  environments, and `prod` accepting only `v*.*.*` tags. `prod` has no required reviewers (releases on trust,
+  leaked `DEPLOY_SSH_KEY` gives host root. Mitigated by a dedicated host per environment, a different host and key
+  for `dev` and `prod` (not enforced: checklist item 3), a key that exists only in `prod`/`dev` environments and is
+  `restrict`ed on the host (no forwarding and no pty; it still runs any command), and `prod` accepting only `v*.*.*` tags. `prod` has no required reviewers (releases on trust,
   [`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)). The leaked tag-push credential and
   off-`main` tag risks are rows in
   [`security.md` "Known accepted risks"](../docs/standards/security.md#known-accepted-risks-template-defaults).
@@ -303,4 +315,5 @@ Bump the digests when upstream rebuilds.
 - **Infra image CVEs (owner accepted):** reported in CI by the `infra-images` job, not gated (see Security scans above).
 - **Traefik encoded dots (owner decision):** `%2e` is not denied (see Encoded characters and dots).
 - **No image signing or provenance:** a compromised GHCR push is trusted by digest.
+- **No database backups:** the `pgdata` volume is the only copy; backups are required before real user data in prod (Q6).
 - **`:ro` on the socket is not a control:** only the proxy's GET/HEAD path allow-list restricts the Docker API.
