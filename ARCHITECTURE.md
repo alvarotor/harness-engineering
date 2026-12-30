@@ -175,6 +175,8 @@ tag vX.Y.Z ─────────► release.yml tag checks → same digest
 | Contract | `buf breaking`; generated clients compile | blocks merge |
 | Migration | apply to an empty DB and to a DB at the previous version | blocks merge |
 | E2E | Playwright against the Compose stack (emails read from Mailpit) | every user-facing flow when possible |
+| Fuzz | Go native fuzzing; seeds run in `go test` | untrusted input, request handlers, money and security code when applicable; otherwise the reason in `tasks.md` |
+| Mutation | tool deferred (§13) | advisory |
 
 ## 11. Key trade-offs
 
@@ -223,6 +225,7 @@ resource limits in each deployable's Compose fragment, DNS service names only. P
 | Contract tooling: `buf.yaml`, code generation, a `buf breaking` check | the first gRPC call between services |
 | Shared Go code for all services (today each service copies `internal/platform`) | the second service |
 | Import rules enforced with golangci-lint `depguard` (layers inside a service, no imports between deployables) | the first service with business code |
+| Mutation testing tool (installing it needs owner approval) | the first service with business code |
 | Local telemetry stack (for example `grafana/otel-lgtm` as a Compose profile) | traces are needed to debug |
 | An SBOM per image | the first deployable |
 | Dependabot (automated update PRs for pinned images, Go modules and GitHub Actions; chosen over Renovate) | the first prod deploy |

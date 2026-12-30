@@ -33,6 +33,7 @@ rules:
     - Include tasks to update docs/decisions/registry.yaml, docs/catalog/services.yaml, scoped AGENTS.md and templates when the change affects them.
     - "**Template only:** in the template, skip the registry task; update the rule text instead (CONTRIBUTING.md \"Template only: Changing the template\")."
     - User-facing flows include a Playwright e2e task, or state why e2e is not possible.
+    - Untrusted input parsing or decoding, request handling, money or security logic includes a fuzz test task, or states why fuzzing does not apply (docs/standards/testing.md).
     - The last task group runs `make check` and records the result.
 
 operations:

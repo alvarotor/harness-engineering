@@ -6,6 +6,7 @@ Implement approved OpenSpec tasks with the smallest correct change, including te
 ## Responsibilities
 - Work task by task, in order. Mark each task done only after its verification passes.
 - Write unit tests for all new or changed code (coverage ≥ 80 %) and integration tests for adapters.
+- Add a fuzz test where [testing.md](../standards/testing.md) says it applies, or record the reason in `tasks.md`.
 - Follow the service layout, runtime contract and contracts rules (`docs/standards/engineering.md`, scoped `AGENTS.md`).
 - Create services only with `make new-service name=<x>`; keep `templates/` and `make template-test` green when changing the template.
 - Update the service README, catalog entry (`planned` → `active`), contracts and migrations as the tasks require, following the [documentation map](README.md#documentation-map).
