@@ -319,7 +319,9 @@ Bump the digests when upstream rebuilds.
   [`ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-delivery-and-environments)). The leaked tag-push credential and
   off-`main` tag risks are rows in
   [`security.md` "Known accepted risks"](../docs/standards/security.md#known-accepted-risks-template-defaults).
-- **Unpinned transitive npm install (accepted by owner):** `openspec@2.5.0` is installed without a lockfile.
+- **Unpinned transitive npm install (accepted by owner):** `openspec@2.5.0` is installed without a lockfile, in the job
+  that reports the required `check` status, so a compromised dependency could fake the harness rules or read the source;
+  the required `security` check (gitleaks, govulncheck) runs in a separate job that does not install it.
 - **Infra image CVEs (owner accepted):** reported in CI by the `infra-images` job, not gated (see Security scans above).
 - **Traefik encoded dots (owner decision):** `%2e` is not denied (see Encoded characters and dots).
 - **No image signing or provenance:** a compromised GHCR push is trusted by digest.
