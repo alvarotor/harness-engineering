@@ -296,7 +296,8 @@ Bump the digests when upstream rebuilds.
 
 ## Known limits
 
-- Traefik access logs include the default fields. Restrict them before a public route exists.
+- Traefik access logs include the default fields (client IP, path with query string), for every request from the
+  first deploy. Restrict them before the first deploy that people reach or the first public route, whichever comes first.
 - HSTS and security headers are not configured: no public route exists yet.
 - Smoke test accepts any status below 500. Tighten with a health path when public routes exist.
 - Encoded dots (`%2e`) are not denied by Traefik (see Encoded characters and dots).
